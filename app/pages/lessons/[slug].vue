@@ -12,10 +12,31 @@ if (!lesson?.sim || lesson.status === 'soon' || !canOpen(lesson)) {
   throw createError({ statusCode: 404, statusMessage: 'Lesson not found', fatal: true })
 }
 
-useSeoMeta({ title: lesson.title, description: lesson.summary })
+usePageMeta({
+  title: lesson.title,
+  description: lesson.summary,
+  image: `/share/${lesson.slug}.jpg`,
+  about: {
+    '@type': 'LearningResource',
+    'name': lesson.title,
+    'description': lesson.summary,
+    'learningResourceType': 'Interactive simulation',
+    'educationalLevel': 'Beginner',
+    'isAccessibleForFree': lesson.access === 'free',
+  },
+})
+
+const { savedIn, save } = useProgress()
+const startAt = import.meta.client ? savedIn(lesson.slug)?.step : undefined
+
+interface SimProps {
+  title: string
+  /** Where the visitor stopped last time, counting from 1. */
+  startAt?: number
+}
 
 /** Each sim is its own download, so a page only loads the one it shows. */
-const sims = import.meta.glob<{ default: Component }>('~/sims/*/Sim.vue')
+const sims = import.meta.glob<{ default: Component<SimProps> }>('~/sims/*/Sim.vue')
 const Sim = defineAsyncComponent(async () => {
   const load = Object.entries(sims).find(([path]) => path.endsWith(`/${lesson.sim}/Sim.vue`))![1]
   return (await load()).default
@@ -37,7 +58,12 @@ const { data: written } = await useAsyncData(`written-${lesson.slug}`, async () 
     </h1>
     <ClientOnly>
       <Suspense>
-        <Sim :title="lesson.title" />
+        <Sim
+          :title="lesson.title"
+          :start-at="startAt"
+          @opened="keepForOffline"
+          @reached="(step: number, steps: number) => save(lesson!.slug, step, steps)"
+        />
         <template #fallback>
           <LessonOpening
             :title="lesson.title"

@@ -10,7 +10,7 @@ A website that teaches deep learning by letting people go **inside** it and see 
 - Audience: complete beginners, mostly on phones, often on slow and expensive data.
 - The simulation IS the lesson. Text only guides people through it.
 - Everything is free for now. A paywall comes later. Do not build it yet.
-- The site name is not chosen. Read it from `app/app.config.ts` everywhere.
+- The site name is not chosen. It is set in `shared/site.ts`. Read it from there or from `app/app.config.ts`.
 
 The first lesson is finished. It is in `prototype/index.html`. Open it in a browser and go through all 23 stops before you write code. It is the source of truth for look, wording, numbers and behaviour.
 
@@ -48,8 +48,8 @@ app/
   components/
     lesson/                  LessonPlayer, LessonText, LessonButton, LessonProgress, LessonTapTip, LessonMoreBelow, LessonWritten
     lesson/panels/           shared pieces for panels (bars, columns, sums, grids, timeline)
-    home/
-  composables/               useProgress, useAccess, useReducedMotion, useMoreBelow
+    home/                    HomeDemo: draw a digit, a network reads it
+  composables/               useProgress, useAccess, useReducedMotion, useMoreBelow, usePageMeta, useOffline
   layouts/                   default, lesson (full screen)
   pages/
     index.vue
@@ -67,8 +67,14 @@ app/
       tour.ts, explore.ts    where the visitor is
       panels/                what each stop shows under its text
       written.ts             the lesson as text, made while the site is built
-      Sim.vue                joins everything
+      training.ts            trains one network per visit, shared by the home page and the lesson
+      reader.ts              reads one drawing, without 3D, for the home page
+      Sim.vue                joins everything. Takes `startAt`, tells the page `opened` and `reached`
+config/offline.ts            installing and offline use
+server/routes/               robots.txt, written while the site is built. No server runs
+public/share/                share pictures: site.jpg, and one per lesson named after its slug
 shared/
+  site.ts                    site name, promise and description
   lessons.ts                 the list of lessons, their access level and the folder of their sim
   types.ts
 tests/
@@ -80,7 +86,7 @@ prototype/                   reference only. Never import from it
 
 Dependencies point one way: `Sim.vue` uses `stops`, `scene` and `engine`. `scene` never imports `stops`. `engine` imports nothing but its data.
 
-A new lesson must only need a new folder in `sims/` and one line in `shared/lessons.ts`.
+A new lesson must only need a new folder in `sims/`, one line in `shared/lessons.ts` and a share picture.
 
 ## 5. Design tokens
 

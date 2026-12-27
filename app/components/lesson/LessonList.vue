@@ -6,6 +6,14 @@ defineProps<{ lessons: Lesson[] }>()
 const { canOpen } = useAccess()
 const hasPage = (lesson: Lesson) => lesson.status !== 'soon' && canOpen(lesson)
 const statusText = { ready: 'Open', building: 'Almost ready', soon: 'Coming soon' } as const
+
+const { progress } = useProgress()
+const statusOf = ({ slug, status }: Lesson) => {
+  const saved = progress.value[slug]
+  if (!saved || status !== 'ready') return statusText[status]
+  if (saved.finished) return 'Finished'
+  return saved.step > 1 ? `Continue, ${saved.step} of ${saved.steps}` : statusText.ready
+}
 </script>
 
 <template>
@@ -32,7 +40,7 @@ const statusText = { ready: 'Open', building: 'Almost ready', soon: 'Coming soon
         class="text-sm sm:row-span-2 sm:pt-1"
         :class="hasPage(lesson) ? 'text-primary' : 'text-muted'"
       >
-        {{ statusText[lesson.status] }}
+        {{ statusOf(lesson) }}
       </p>
       <p class="max-w-prose text-muted">
         {{ lesson.summary }}

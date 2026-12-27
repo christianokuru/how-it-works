@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { lessons } from '#shared/lessons'
 
-useSeoMeta({
+usePageMeta({
   title: 'All lessons',
   description: 'Every lesson answers one question about how deep learning works, and shows it happening step by step.',
 })

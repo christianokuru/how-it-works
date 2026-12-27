@@ -28,9 +28,11 @@
   "devDependencies": {
     "@iconify-json/lucide": "^1.2.169",
     "@nuxt/eslint": "^1.17.0",
+    "@nuxtjs/sitemap": "^9.4.1",
     "@playwright/test": "^1.66.1",
     "@types/node": "^24.19.5",
     "@types/three": "^0.188.0",
+    "@vite-pwa/nuxt": "^2.0.5",
     "eslint": "^10.17.0",
     "nuxt-security": "^2.7.0",
     "typescript": "^6.0.3",

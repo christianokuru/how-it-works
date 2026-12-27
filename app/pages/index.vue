@@ -4,7 +4,11 @@ import { lessons } from '#shared/lessons'
 const { site } = useAppConfig()
 const firstLesson = `/lessons/${lessons[0]!.slug}`
 
-useSeoMeta({ title: 'See how a neural network works, from the inside' })
+usePageMeta({
+  title: 'See how a neural network works, from the inside',
+  description: site.description,
+  about: { '@type': 'WebSite', 'name': site.name, 'description': site.description },
+})
 </script>
 
 <template>

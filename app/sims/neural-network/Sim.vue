@@ -12,7 +12,8 @@ import TeachWords from './TeachWords.vue'
 import { createTour } from './tour'
 import { checkpoints, isTrained, joinTraining, trainedShare } from './training'
 
-const { title } = defineProps<{ title: string }>()
+const { title, startAt = 1 } = defineProps<{ title: string, startAt?: number }>()
+const emit = defineEmits<{ opened: [], reached: [step: number, steps: number] }>()
 
 const calm = useReducedMotion()
 const lab = createLab(checkpoints)
@@ -32,12 +33,16 @@ const ready = ref(false)
 /** The signal has reached the answers. */
 const answered = ref(false)
 const noPicture = ref(false)
+/** The visitor just came back to where they stopped last time. */
+const welcomeBack = ref(false)
 const scene = shallowRef<NetworkScene>()
 
 // ---------- moving around
 
 const visit = (index: number) => {
   tour.visit(index)
+  welcomeBack.value = false
+  emit('reached', index + 1, stops.length)
   player.value?.toTop()
 }
 const toggleWhy = () => {
@@ -51,6 +56,8 @@ const startExploring = () => {
   explorer.enter()
   player.value?.toTop()
 }
+/** Back to the stop they left. After the last one, the tour starts again. */
+const backToTour = () => visit(tour.isLast.value ? 0 : tour.index.value)
 const tappedInTour = () => {
   tour.hinting.value = false
 }
@@ -124,7 +131,9 @@ onMounted(() => {
   watch(isTrained, (done) => {
     if (!done) return
     ready.value = true
-    visit(0)
+    visit(startAt - 1)
+    welcomeBack.value = startAt > 1
+    emit('opened')
   }, { immediate: true })
 })
 
@@ -144,7 +153,7 @@ onBeforeUnmount(() => {
       <LessonButton
         class="px-3.5"
         :disabled="!ready"
-        @click="exploring ? visit(0) : startExploring()"
+        @click="exploring ? backToTour() : startExploring()"
       >
         {{ exploring ? 'Tour' : 'Explore' }}
       </LessonButton>
@@ -195,6 +204,19 @@ onBeforeUnmount(() => {
       @draw="drawDialog!.open()"
     />
     <template v-else>
+      <p
+        v-if="welcomeBack"
+        class="mb-2 flex items-center justify-between gap-3 text-sm text-muted"
+      >
+        Welcome back. You stopped here.
+        <button
+          type="button"
+          class="-my-2 min-h-11 cursor-pointer font-semibold text-primary underline underline-offset-4"
+          @click="visit(0)"
+        >
+          Start again
+        </button>
+      </p>
       <LessonText v-bind="tour.words.value" />
       <div v-show="!asking">
         <LessonTapTip v-if="stop.tip && tour.hinting.value">

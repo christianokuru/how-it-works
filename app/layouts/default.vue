@@ -33,7 +33,17 @@ const { site } = useAppConfig()
       <UContainer>
         <p>Free during early access.</p>
         <p class="mt-2">
-          Handwriting: UCI Optical Recognition of Handwritten Digits, by E. Alpaydin and C. Kaynak, CC BY 4.0.
+          Handwriting:
+          <a
+            href="https://archive.ics.uci.edu/dataset/80/optical+recognition+of+handwritten+digits"
+            class="underline underline-offset-2 hover:text-default"
+          >UCI Optical Recognition of Handwritten Digits</a>,
+          by E. Alpaydin and C. Kaynak,
+          <a
+            href="https://creativecommons.org/licenses/by/4.0/"
+            class="underline underline-offset-2 hover:text-default"
+          >CC BY 4.0</a>.
+          We use 1,250 of the drawings.
         </p>
       </UContainer>
     </footer>

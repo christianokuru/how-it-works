@@ -22,4 +22,11 @@ pnpm generate    # build the static site into .output/public
 - [x] Phase 2: The engine
 - [x] Phase 3: The first lesson
 - [x] Phase 4: The home page
-- [ ] Phase 5: Launch
+- [x] Phase 5: Launch
+
+## Launch on Vercel
+
+1. Open vercel.com/new, choose this repository and press Deploy. No settings are needed.
+2. Every push to `main` updates the site.
+3. With your own domain, add it in Vercel, then deploy again so share pictures and the site map use it.
+4. On another host, set `NUXT_SITE_URL` to the site's address before building.
