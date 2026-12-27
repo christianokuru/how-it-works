@@ -1,0 +1,104 @@
+@import "tailwindcss";
+@import "@nuxt/ui";
+
+/* Font files live in the repo, so a build never depends on another company's server. */
+@font-face {
+  font-family: "Instrument Sans";
+  src: url("../fonts/instrument-sans-latin-400-normal.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Instrument Sans";
+  src: url("../fonts/instrument-sans-latin-600-normal.woff2") format("woff2");
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* Design tokens. Every colour on the site is defined here and nowhere else. */
+@theme static {
+  --font-sans: "Instrument Sans", system-ui, sans-serif;
+
+  /* main action, positive, "adds" */
+  --color-electric-50: #f0faff;
+  --color-electric-100: #dcf4ff;
+  --color-electric-200: #c0ebff;
+  --color-electric-300: #a7e4ff;
+  --color-electric-400: #8fdcff;
+  --color-electric-500: #5cc4f2;
+  --color-electric-600: #2f9fd0;
+  --color-electric-700: #1f7ba5;
+  --color-electric-800: #175a7a;
+  --color-electric-900: #12303f;
+  --color-electric-950: #04202e;
+
+  /* negative, "takes away", wrong */
+  --color-danger-50: #fff3f0;
+  --color-danger-100: #ffe1da;
+  --color-danger-200: #ffc4b8;
+  --color-danger-300: #ff9c88;
+  --color-danger-400: #ff6a4d;
+  --color-danger-500: #f04d2d;
+  --color-danger-600: #cc3a1c;
+  --color-danger-700: #a52e16;
+  --color-danger-800: #7d2614;
+  --color-danger-900: #551c10;
+  --color-danger-950: #2e0e07;
+
+  /* the thing you are following, tips, labels, corrections */
+  --color-gold-50: #fffaeb;
+  --color-gold-100: #fff1c7;
+  --color-gold-200: #ffe594;
+  --color-gold-300: #ffd866;
+  --color-gold-400: #ffc93c;
+  --color-gold-500: #efb014;
+  --color-gold-600: #c78b0a;
+  --color-gold-700: #96670b;
+  --color-gold-800: #6d4b0e;
+  --color-gold-900: #46300c;
+  --color-gold-950: #1a1300;
+
+  /* text, borders and surfaces */
+  --color-steel-50: #ffffff;
+  --color-steel-100: #f5f9fb;
+  --color-steel-200: #eef4f8;
+  --color-steel-300: #c6d3dc;
+  --color-steel-400: #9fb0bd;
+  --color-steel-500: #72838f;
+  --color-steel-600: #52646f;
+  --color-steel-700: #40515d;
+  --color-steel-800: #26323b;
+  --color-steel-900: #0d1418;
+  --color-steel-950: #040608;
+}
+
+.dark {
+  --ui-bg: var(--color-steel-950);
+  --ui-bg-muted: var(--color-steel-900);
+  --ui-bg-elevated: var(--color-steel-900);
+  --ui-bg-accented: var(--color-steel-800);
+  --ui-border: var(--color-steel-800);
+  --ui-border-accented: var(--color-steel-700);
+  --ui-text: var(--color-steel-200);
+  --ui-text-highlighted: var(--color-steel-50);
+  --ui-text-toned: var(--color-steel-300);
+  --ui-text-muted: var(--color-steel-400);
+  --ui-text-inverted: var(--color-electric-950);
+}
+
+html {
+  color-scheme: dark;
+  scroll-padding-top: 5rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}

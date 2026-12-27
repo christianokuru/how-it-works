@@ -1,0 +1,164 @@
+# Project rules
+
+Read this whole file before doing anything. It is the plan and the rulebook.
+
+## 1. What we are building
+
+A website that teaches deep learning by letting people go **inside** it and see it happen, step by step.
+
+- Promise: "You were taught the theory. Now go inside and see it happen."
+- Audience: complete beginners, mostly on phones, often on slow and expensive data.
+- The simulation IS the lesson. Text only guides people through it.
+- Everything is free for now. A paywall comes later. Do not build it yet.
+- The site name is not chosen. Read it from `app/app.config.ts` everywhere.
+
+The first lesson is finished. It is in `prototype/index.html`. Open it in a browser and go through all 23 stops before you write code. It is the source of truth for look, wording, numbers and behaviour.
+
+## 2. Teaching rules (learned from real testing)
+
+1. Never show something before saying what it is.
+2. If something can be tapped, show it with a tip or a pulsing ring.
+3. A colour has no meaning until it has been explained.
+4. One idea per stop. If a stop is crowded, split it.
+5. Short sentences, simple words, but never vague. Say what happens AND why.
+6. The reason goes behind the "Why?" button. It must answer a real question a beginner would ask.
+7. Every number shown must come from a network that is really running. Never fake a number or an animation.
+8. Say it honestly when the network is wrong or limited.
+9. Do not reword lesson text while porting it. Copy it exactly.
+
+## 3. Stack
+
+- Nuxt 4, Vue 3, TypeScript in strict mode
+- Nuxt UI 4 and Tailwind CSS 4
+- three.js (current version)
+- `@vite-pwa/nuxt`, `@nuxtjs/sitemap`, `nuxt-security`
+- Vitest for the maths, Playwright for the lessons
+- pnpm, Node 24
+
+Do not add any other dependency without asking first.
+
+**Phases 1 to 5 have no database, no login and no server API.** Every page is prerendered to static files. This is on purpose: it is fast, free to host, very hard to attack, and easy to move from Vercel to Cloudflare. Learner progress is kept in the browser.
+
+## 4. Folder structure
+
+```
+app/
+  app.config.ts              site name, links
+  assets/css/main.css        design tokens
+  components/
+    lesson/                  LessonPlayer, StopText, WhyButton, Progress, TapTip, MoreBelow
+    lesson/panels/           one component per kind of panel (bars, timeline, sums, grids)
+    home/
+  composables/               useProgress, useAccess, useReducedMotion
+  layouts/                   default, lesson (full screen)
+  pages/
+    index.vue
+    lessons/index.vue
+    lessons/[slug].vue
+  sims/
+    core/                    renderer, camera, picking, labels, quality scaling
+    neural-network/
+      engine.ts              the maths. No DOM, no three.js, no Vue
+      data.ts                handwriting data
+      scene.ts               three.js only. No maths, no lesson text
+      stops.ts               lesson text and what each stop shows
+      Sim.vue                joins engine, scene and stops
+shared/
+  lessons.ts                 the list of lessons and their access level
+  types.ts
+tests/
+  unit/
+  e2e/
+prototype/                   reference only. Never import from it
+```
+
+Dependencies point one way: `Sim.vue` uses `stops`, `scene` and `engine`. `scene` never imports `stops`. `engine` imports nothing but its data.
+
+A new lesson must only need a new folder in `sims/` and one line in `shared/lessons.ts`.
+
+## 5. Design tokens
+
+Dark only. Same colours as the prototype.
+
+| Token | Value | Use |
+|---|---|---|
+| bg | `#040608` | page |
+| panel | `#0d1418` | buttons, dialogs |
+| line | `#26323b` | borders |
+| line-strong | `#40515d` | button borders |
+| ink | `#eef4f8` | text |
+| dim | `#9fb0bd` | secondary text |
+| electric | `#8fdcff` | main action, positive, adds |
+| error | `#ff6a4d` | negative, takes away, wrong |
+| gold | `#ffc93c` | the thing you are following, tips, labels, corrections, "Why?" |
+
+- Font: Instrument Sans, 400 and 600, self-hosted from `app/assets/fonts`.
+- Body text 16px. Nothing below 13px, except the small chart labels already in the prototype.
+- Tap targets at least 44px. The 48 small neuron boxes are the one exception, because the neurons can be tapped too.
+- Define these once as Tailwind theme tokens and map Nuxt UI's colours to them. Never write a hex value in a component.
+- Avoid: purple gradients, glowing cards, emoji icons, text in all capitals, long hero sections.
+
+## 6. Sim rules
+
+- Port `prototype/engine.js` to `engine.ts` first and keep the maths identical, including the seeded random numbers. The lesson text depends on them.
+- Sims run in the browser only. Load three.js with a dynamic import, only on lesson pages.
+- With current three.js, set `THREE.ColorManagement.enabled = false` and `renderer.outputColorSpace = THREE.LinearSRGBColorSpace`. This was tested and matches the prototype.
+- Training must never freeze the page. Run it in a Web Worker, or in slices of at most 14ms.
+- Lower the resolution when frames are slow, as the prototype does.
+- Pause drawing when the tab is hidden or the sim is off screen.
+- Dispose every geometry, material, renderer, observer and worker when leaving the page.
+- Respect `prefers-reduced-motion`.
+- If WebGL is missing, show a clear message and the written lesson.
+
+## 7. Values the engine tests must check
+
+| Check | Expected |
+|---|---|
+| Weights and biases | 5,018 (4,928 weights + 90 biases) |
+| Copies saved while training | 29 |
+| Score before training, on 250 unseen digits | 6.8% |
+| Score after training | about 93.6% (accept 91% to 96%) |
+| Drawing 1202, label | 3 |
+| Its guess before training, and 3's percentage | 6, and 7.9% |
+| Its guess after training, and 3's percentage | 3, and about 99% |
+| Layer 1 neurons that fire for it before training | 27 of 48 |
+| Total of layer 1 neuron 3, before and after | -0.27, then about 2.53 |
+| Its gold weight (pixel 4 across, 1 down), before and after | 0.32, then about 0.72 |
+
+Also check that `blame()` agrees with small manual changes to weights.
+
+## 8. Quality
+
+- Mobile first. Check every change at 360x654, 390x844 and 1280x800. No sideways scrolling.
+- Lesson text must be in the prerendered HTML, so search engines and screen readers can read it. Put the full written lesson below the sim.
+- The home page must not download three.js until the visitor starts the demo.
+- Lighthouse on mobile: home page 90 or more for performance, 95 or more for accessibility and SEO.
+- Small, readable functions. No copied code. Comments explain why, not what.
+- TypeScript, lint and tests must pass before a phase is called done.
+
+## 9. Security
+
+- Strict Content Security Policy and security headers through `nuxt-security`. Do not switch a rule off to make an error go away. Find the cause.
+- `v-html` only for lesson text from this repo. Never for anything a visitor typed or drew.
+- Drawings and anything people teach the network never leave their device.
+- No secrets in the repo. `.env` is ignored by Git, and `.env.example` lists the names only.
+- No ads, donations or payments while we are on Vercel's free plan, because it is for non-commercial use.
+
+## 10. Ready for the paywall, without building it
+
+- Every lesson in `shared/lessons.ts` has `access: 'free' | 'pro'`. All are `'free'` today.
+- Only `useAccess()` decides if a lesson can be opened. Today it always says yes.
+- Say "Free during early access" on the site from day one.
+- Later: Better Auth, Neon through Hyperdrive with `pg`, Paystack and Cloudflare Workers. Access will then be decided on the server. Do not add any of this now.
+
+## 11. Credits that must stay visible
+
+Handwriting: UCI Optical Recognition of Handwritten Digits, by E. Alpaydin and C. Kaynak, CC BY 4.0.
+
+## 12. How to work
+
+1. Do only the phase you were asked for. Then stop.
+2. Start each phase with a short plan and wait for a yes.
+3. If something is unclear, ask. Do not guess.
+4. Finish by saying what changed, what you tested and what is still wrong.
+5. Do not commit, push or deploy unless asked.
