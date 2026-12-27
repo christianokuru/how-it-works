@@ -52,7 +52,7 @@ app/
   app.config.ts              site name, links
   assets/css/main.css        design tokens
   components/
-    lesson/                  LessonPlayer, LessonText, LessonButton, LessonProgress, LessonTapTip, LessonMoreBelow, LessonWritten
+    lesson/                  LessonTour (stops, "Why?", Explore), LessonPicture (loads the 3D), LessonPlayer, LessonText, LessonButton, LessonProgress, LessonTapTip, LessonMoreBelow, LessonWritten
     lesson/panels/           shared pieces for panels (bars, columns, sums, grids, timeline)
     subject/                 SubjectHeader, SubjectCards, SubjectTopics, SubjectTryOpen
   composables/               useProgress, useAccess, useReducedMotion, useMoreBelow, usePageMeta, useOffline
@@ -64,7 +64,8 @@ app/
     subjects/[subject]/[topic].vue     subtopics, and the topic's demo if it has one
     lessons/[slug].vue       finds the lesson's sim and written text by folder name
   sims/
-    core/                    stage (renderer and frame loop), camera, gestures, labels, text helpers
+    core/                    shared by every sim: stage (renderer and frame loop), camera, view (screen and taps), gestures, labels,
+                             depths (zoom levels), tour (where the visitor is), written (the lesson as text), text helpers
     neural-network/
       engine.ts              the maths. No DOM, no three.js, no Vue
       data.ts                handwriting data
@@ -72,13 +73,13 @@ app/
       facts.ts               questions the lesson asks the network
       scene.ts               three.js only, with meshes, shaders, layout and strengths. No lesson text
       stops.ts               lesson text and what each stop shows
-      tour.ts, explore.ts    where the visitor is
+      explore.ts             free exploring
       panels/                what each stop shows under its text
       written.ts             the lesson as text, made while the site is built
       training.ts            trains one network per visit, shared by the demo and the lesson
       reader.ts              reads one drawing, without 3D, for the demo
       Demo.vue               something to try on the topic's page: draw a digit, a network reads it
-      Sim.vue                joins everything. Takes `startAt`, tells the page `opened` and `reached`
+      Sim.vue                joins everything, inside LessonTour. Takes `startAt`, tells the page `opened` and `reached`
 config/offline.ts            installing and offline use
 server/routes/               robots.txt, written while the site is built. No server runs
 public/share/                share pictures: site.jpg, and one per lesson named after its slug

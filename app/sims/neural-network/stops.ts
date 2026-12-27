@@ -1,4 +1,5 @@
 /** The guided lesson: what each stop says and shows. The words were tested with beginners, so change them with care. */
+import type { BaseStop } from '../core/tour'
 import { adds, decimal, percent, signColour, takesAway } from '../core/text'
 import { byEffect, favouriteDigits, firingIn, firstToSecond, partsOfSelected } from './facts'
 import { SECOND_NEURON } from './lab'
@@ -10,20 +11,11 @@ export type PanelName
     | 'secondLayerSum' | 'answerSum' | 'percentages' | 'label' | 'gap' | 'testWeight' | 'fixAll'
     | 'practice' | 'trainedNeuron' | 'clues' | 'favourites' | 'compare' | 'answers'
 
-export interface Stop {
-  title: string
-  text: (lab: Lab) => string
+export interface Stop extends BaseStop<Lab> {
   look: Look
   panel?: PanelName
-  /** Words on the button that leads to the next stop. */
-  next?: string
-  why?: (lab: Lab) => { question: string, answer: string }
   /** What can be tapped in the picture. */
   tap?: 'pixel' | 'neuron'
-  /** Tells the visitor what to tap. */
-  tip?: string
-  /** Pulls the eye to something that can be tapped. */
-  ring?: boolean
   /** Marks the right answer in the picture. */
   marksLabel?: boolean
   /** Starts playing the training by itself. */
@@ -274,5 +266,3 @@ export const parts = [
   { from: 13, title: 'Part 3: Learning from mistakes' },
   { from: 18, title: 'Part 4: How it knows' },
 ] as const
-
-export const partOf = (stop: number) => parts.findLast(part => part.from <= stop)!

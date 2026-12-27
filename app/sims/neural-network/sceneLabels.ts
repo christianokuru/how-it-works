@@ -1,3 +1,4 @@
+import { above, between, labelLooks } from '../core/labels'
 import type { Label } from '../core/labels'
 import { decimal } from '../core/text'
 import type { Point } from '../core/types'
@@ -7,18 +8,12 @@ import { FIRST_NEURON } from './lab'
 import type { Lab } from './lab'
 import { LEVELS, placeOfNeuron, placeOfPixel, PLACES } from './layout'
 
-const PLAIN = 'text-muted'
-const BIG = 'text-xl font-semibold text-highlighted'
-const NUMBER = 'text-[15px] font-semibold bg-default/85 border rounded-md px-1.5 py-0.5'
-const RING = 'size-7.5 after:absolute after:inset-0 after:rounded-full after:border-3 after:border-warning after:animate-tap-ring motion-reduce:after:animate-none'
+const { plain: PLAIN, big: BIG, number: NUMBER, ring: RING } = labelLooks
 
 const signLook = (value: number) => {
   if (Math.abs(value) < 0.005) return 'text-warning border-warning'
   return value < 0 ? 'text-error border-error' : 'text-primary border-primary'
 }
-
-const above = ([x, y, z]: Point, height: number): Point => [x, y + height, z]
-const between = (a: Point, b: Point): Point => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2]
 
 export interface LabelOptions {
   /** The signal has reached the answers, so the guess can be shown. */

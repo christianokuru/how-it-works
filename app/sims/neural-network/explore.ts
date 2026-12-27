@@ -1,5 +1,6 @@
 import { computed, inject, provide, ref } from 'vue'
 import type { InjectionKey } from 'vue'
+import { clampDepth, depthAfterZoom } from '../core/depths'
 import { PRACTICE_COUNT, scoreOf, TEST_COUNT } from './engine'
 import type { Lab } from './lab'
 import type { Selection } from './layout'
@@ -15,10 +16,6 @@ export const depths: readonly { name: string, view: View, focus: Focus }[] = [
 ]
 const NEURON = 2
 
-/** Pinching past these goes one level in or out. */
-const ZOOM_IN = 0.58
-const ZOOM_OUT = 1.6
-
 /** What we know about the visitor's own drawing: nothing yet, it was read right, they are labelling it, or teaching it. */
 export type Teaching = 'unknown' | 'right' | 'labelling' | 'teaching'
 
@@ -33,7 +30,7 @@ export function createExplorer(lab: Lab) {
 
   /** Goes to a depth. A new signal starts at the picture. Without one, everything stays lit. */
   const go = (next: number, newSignal = false) => {
-    depth.value = Math.max(0, Math.min(depths.length - 1, next))
+    depth.value = clampDepth(next, depths.length)
     const { view, focus } = depths[depth.value]!
     if (view === 'neuron' || view === 'sum') hinting.value = false
     lab.aim({ view, signal: [newSignal ? 0 : 3.4, 3.4], count: 'start' }, focus)
@@ -57,8 +54,8 @@ export function createExplorer(lab: Lab) {
     },
 
     zoomed(zoom: number) {
-      if (zoom < ZOOM_IN && depth.value < depths.length - 1) go(depth.value + 1)
-      else if (zoom > ZOOM_OUT && depth.value > 0) go(depth.value - 1)
+      const next = depthAfterZoom(zoom, depth.value, depths.length)
+      if (next !== depth.value) go(next)
     },
 
     showRandomDigit() {

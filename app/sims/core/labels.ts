@@ -7,6 +7,18 @@ export interface Label {
   look: string
 }
 
+/** The looks labels have in every lesson. */
+export const labelLooks = {
+  plain: 'text-muted',
+  big: 'text-xl font-semibold text-highlighted',
+  number: 'text-[15px] font-semibold bg-default/85 border rounded-md px-1.5 py-0.5',
+  /** A pulsing ring around something that can be tapped. It has no text. */
+  ring: 'size-7.5 after:absolute after:inset-0 after:rounded-full after:border-3 after:border-warning after:animate-tap-ring motion-reduce:after:animate-none',
+} as const
+
+export const above = ([x, y, z]: Point, height: number): Point => [x, y + height, z]
+export const between = (a: Point, b: Point): Point => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2]
+
 const SHARED_LOOK = 'pointer-events-none absolute top-0 left-0 whitespace-nowrap text-sm text-shadow-label'
 
 /** Small pieces of text that follow points in the 3D scene. */

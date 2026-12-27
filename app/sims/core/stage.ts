@@ -1,5 +1,7 @@
 import { Color, ColorManagement, LinearSRGBColorSpace, PerspectiveCamera, Scene, WebGLRenderer } from 'three'
 
+export type Stage = ReturnType<typeof createStage>
+
 export const FIELD_OF_VIEW = 32
 
 /** Frames slower than this are a sign that the device is struggling. */

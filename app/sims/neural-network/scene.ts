@@ -1,11 +1,12 @@
-import { MathUtils, Vector3 } from 'three'
+import { MathUtils } from 'three'
 import { createCameraRig } from '../core/camera'
 import type { Shot } from '../core/camera'
 import { listenToGestures } from '../core/gestures'
 import { createLabels } from '../core/labels'
 import type { Label } from '../core/labels'
-import { createStage, FIELD_OF_VIEW } from '../core/stage'
-import type { Point } from '../core/types'
+import { createStage } from '../core/stage'
+import { createView } from '../core/view'
+import type { FindNearest } from '../core/view'
 import { LAYER_SIZES } from './engine'
 import { LEVELS, NEURONS, placeOfNeuron, PLACES } from './layout'
 import { createMeshes } from './meshes'
@@ -16,9 +17,6 @@ import type { Picture } from './strengths'
 
 export type View = 'system' | 'pixels' | 'layer' | 'neuron' | 'sum'
 export type Tint = 'signals' | 'neutral' | 'weights'
-
-/** Finds the nearest of some places to a tap, or null if nothing is close enough. */
-export type FindNearest = (places: readonly Point[]) => number | null
 
 export interface SceneOptions {
   /** The visitor asked for less movement. */
@@ -36,8 +34,6 @@ export type NetworkScene = ReturnType<typeof createScene>
 
 /** Seconds it takes to add up all the inputs of a neuron. */
 const COUNTING_TIME = 11
-/** How close to something a tap has to be, in pixels. */
-const TAP_REACH = 30
 /** Past the top layer: the correction has gone all the way down. */
 const RETURNED = 9
 
@@ -56,6 +52,7 @@ export function createScene(host: HTMLElement, options: SceneOptions) {
   const stage = createStage(host, update)
   const meshes = createMeshes(stage.scene, uniforms)
   const labels = createLabels(host)
+  const { fit, project, nearestTo } = createView(stage)
   const rig = createCameraRig(stage.camera, options.calm)
 
   let picture: Picture | null = null
@@ -69,12 +66,6 @@ export function createScene(host: HTMLElement, options: SceneOptions) {
 
   // ---------- camera
 
-  /** The distance at which something this tall and wide just fits. */
-  const fit = (height: number, width: number) => {
-    const reach = Math.tan(MathUtils.degToRad(FIELD_OF_VIEW / 2))
-    return Math.max(height / 2 / reach, width / 2 / reach / stage.camera.aspect)
-  }
-
   function shotOf(): Shot {
     const selected = picture?.selected ?? { layer: 0 as const, neuron: 0 }
     const [x, y, z] = placeOfNeuron(selected)
@@ -86,12 +77,6 @@ export function createScene(host: HTMLElement, options: SceneOptions) {
       case 'neuron': return { target: [x * 0.55, (y + below) / 2 + 0.1, z * 0.4], distance: fit(y - below + 4.2, 8.8), turn: 0.16, tilt: 0.36, sway: 0.16 }
       case 'sum': return { target: [x, y - 0.12, z], distance: fit(1.75, 1.75), turn: 0.2, tilt: 0.12, sway: 0.12 }
     }
-  }
-
-  const projected = new Vector3()
-  const project = (point: Point) => {
-    projected.set(...point).project(stage.camera)
-    return { x: (projected.x + 1) / 2 * stage.size.width, y: (1 - projected.y) / 2 * stage.size.height }
   }
 
   // ---------- every frame
@@ -160,26 +145,13 @@ export function createScene(host: HTMLElement, options: SceneOptions) {
 
   // ---------- touch
 
-  const findNearestTo = (x: number, y: number): FindNearest => (places) => {
-    let nearest: number | null = null
-    let reach = TAP_REACH
-    places.forEach((place, index) => {
-      const at = project(place)
-      const distance = Math.hypot(at.x - x, at.y - y)
-      if (distance >= reach) return
-      reach = distance
-      nearest = index
-    })
-    return nearest
-  }
-
   const stopListening = listenToGestures(host, {
     onDrag: rig.drag,
     onZoom(factor) {
       rig.zoomBy(factor)
       options.onZoom(rig.zoom)
     },
-    onTap: (x, y) => options.onTap(findNearestTo(x, y)),
+    onTap: (x, y) => options.onTap(nearestTo(x, y)),
   })
 
   stage.start()
