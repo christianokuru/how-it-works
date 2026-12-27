@@ -46,25 +46,30 @@ app/
   app.config.ts              site name, links
   assets/css/main.css        design tokens
   components/
-    lesson/                  LessonPlayer, StopText, WhyButton, Progress, TapTip, MoreBelow
-    lesson/panels/           one component per kind of panel (bars, timeline, sums, grids)
+    lesson/                  LessonPlayer, LessonText, LessonButton, LessonProgress, LessonTapTip, LessonMoreBelow, LessonWritten
+    lesson/panels/           shared pieces for panels (bars, columns, sums, grids, timeline)
     home/
-  composables/               useProgress, useAccess, useReducedMotion
+  composables/               useProgress, useAccess, useReducedMotion, useMoreBelow
   layouts/                   default, lesson (full screen)
   pages/
     index.vue
     lessons/index.vue
-    lessons/[slug].vue
+    lessons/[slug].vue       finds the lesson's sim and written text by folder name
   sims/
-    core/                    renderer, camera, picking, labels, quality scaling
+    core/                    stage (renderer and frame loop), camera, gestures, labels, text helpers
     neural-network/
       engine.ts              the maths. No DOM, no three.js, no Vue
       data.ts                handwriting data
-      scene.ts               three.js only. No maths, no lesson text
+      lab.ts                 everything that can change while a visitor plays. Panels and scene read from it
+      facts.ts               questions the lesson asks the network
+      scene.ts               three.js only, with meshes, shaders, layout and strengths. No lesson text
       stops.ts               lesson text and what each stop shows
-      Sim.vue                joins engine, scene and stops
+      tour.ts, explore.ts    where the visitor is
+      panels/                what each stop shows under its text
+      written.ts             the lesson as text, made while the site is built
+      Sim.vue                joins everything
 shared/
-  lessons.ts                 the list of lessons and their access level
+  lessons.ts                 the list of lessons, their access level and the folder of their sim
   types.ts
 tests/
   unit/
