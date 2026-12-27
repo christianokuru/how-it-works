@@ -73,6 +73,18 @@
   --color-steel-800: #26323b;
   --color-steel-900: #0d1418;
   --color-steel-950: #040608;
+
+  /* Keeps labels readable on top of a moving picture. */
+  --text-shadow-label: 0 0 6px var(--color-steel-950), 0 0 3px var(--color-steel-950);
+
+  /* The ring that says "you can tap here". */
+  --animate-tap-ring: tap-ring 1.3s ease-out infinite;
+
+  @keyframes tap-ring {
+    0% { transform: scale(0.5); opacity: 1; }
+    60% { opacity: 1; }
+    100% { transform: scale(1.6); opacity: 0; }
+  }
 }
 
 .dark {
