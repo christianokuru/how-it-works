@@ -59,3 +59,24 @@ export async function openLesson(page: Page, slug: string, steps: number, stop =
   await page.goto(`/lessons/${slug}`)
   await expect(page.getByText(`${stop} of ${steps}`, { exact: true })).toBeVisible({ timeout: 60_000 })
 }
+
+/** The share of the 3D picture that isn't as dark as the background. An empty picture gives nearly 0. */
+export async function filledShare(page: Page) {
+  const picture = (await page.locator('[role=img] canvas').first().screenshot()).toString('base64')
+  // The lesson's security rules don't allow this, so an empty page does the counting.
+  const counter = await page.context().newPage()
+  const share = await counter.evaluate(async (data) => {
+    const image = new Image()
+    image.src = `data:image/png;base64,${data}`
+    await image.decode()
+    const canvas = new OffscreenCanvas(image.width, image.height)
+    const pen = canvas.getContext('2d')!
+    pen.drawImage(image, 0, 0)
+    const { data: pixels } = pen.getImageData(0, 0, image.width, image.height)
+    let filled = 0
+    for (let i = 0; i < pixels.length; i += 4) if (Math.max(pixels[i]!, pixels[i + 1]!, pixels[i + 2]!) > 55) filled++
+    return filled / (pixels.length / 4)
+  }, picture)
+  await counter.close()
+  return share
+}

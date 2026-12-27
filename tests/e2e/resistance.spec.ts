@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test'
 import type { Page } from '@playwright/test'
-import { button, collectProblems, goThroughEveryStop, nextButton, openLesson as openAt, turnOff3D, words } from './helpers'
+import { button, collectProblems, filledShare, goThroughEveryStop, nextButton, openLesson as openAt, turnOff3D, words } from './helpers'
 
 const SLUG = 'how-does-resistance-slow-a-current'
 const STOPS = 13
@@ -19,6 +19,12 @@ test('fits the screen, and swapping the wire dims the bulb', async ({ page }) =>
   await expect(page.getByText('0.18 A')).toBeVisible()
   expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0)
   expect(problems).toEqual([])
+})
+
+test('draws the atoms inside the wire', async ({ page }) => {
+  await openLesson(page, 2)
+  // The numbers work without the picture, so only the picture can tell. Without atoms it fills 4%, with them at least 22%.
+  await expect.poll(() => filledShare(page), { timeout: 30_000 }).toBeGreaterThan(0.12)
 })
 
 test.describe('the whole journey', () => {

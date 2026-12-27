@@ -265,6 +265,7 @@ export function createInside(scene: Scene, glowPicture: CanvasTexture, biggest: 
     },
     electronsAt: () => crowd.electrons.map(({ x, y, z }): Point => [wrap(x - centre), y, z]),
 
+    get visible() { return group.visible },
     set visible(shown: boolean) {
       group.visible = shown
     },
