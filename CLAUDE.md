@@ -80,6 +80,9 @@ app/
       reader.ts              reads one drawing, without 3D, for the demo
       Demo.vue               something to try on the topic's page: draw a digit, a network reads it
       Sim.vue                joins everything, inside LessonTour. Takes `startAt`, tells the page `opened` and `reached`
+    electric-current/        being built. "How does electricity flow?"
+      engine.ts              the circuit: current, heat, light, drift, the socket. SI units. No DOM, no three.js, no Vue
+      crowd.ts               the moving electrons (Drude model), in picture units. The same rules as engine.ts
 config/offline.ts            installing and offline use
 server/routes/               robots.txt, written while the site is built. No server runs
 public/share/                share pictures: site.jpg, and one per lesson named after its slug
@@ -148,6 +151,23 @@ Dark only. Same colours as the prototype.
 | Its gold weight (pixel 4 across, 1 down), before and after | 0.32, then about 0.72 |
 
 Also check that `blame()` agrees with small manual changes to weights.
+
+For the electricity lesson (3 V, 0.30 A bulb, 1 m of 1 mm² copper):
+
+| Check | Expected |
+|---|---|
+| Current with 2 cells, and with 1 | 0.30 A, and 0.21 A |
+| Bulb temperature with 2 cells, and with 1 | about 2,200 °C, and about 1,600 °C |
+| Time to heat up | about 45 ms |
+| Drift speed | 0.022 mm/s, about 8 cm an hour |
+| Once round the loop | more than 12 hours |
+| Electrons that pass each second | 1.9 billion billion |
+| Atoms passed between bumps | about 150 |
+| The push meets itself after | 2.5 ns |
+| Swing on the socket's AC, end to end | 0.0002 mm |
+| One cell turned round, and both | 0 A, and 0.30 A the other way |
+
+Also check that the drift from the current agrees with the drift from the push on one electron. In the moving crowd, the heat the atoms gain must equal the work the push does.
 
 ## 8. Quality
 
