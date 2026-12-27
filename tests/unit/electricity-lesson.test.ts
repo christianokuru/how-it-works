@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest'
-import { pushMeetsAfter } from '../../app/sims/electric-current/engine'
+import { pushMeetsAfter } from '../../app/sims/electricity/engine'
 import { createExplorer } from '../../app/sims/electric-current/explore'
 import { createLab, isPushRunning, SOCKET_SLOWER } from '../../app/sims/electric-current/lab'
 import type { Lab } from '../../app/sims/electric-current/lab'
-import { awayFromSwitch, BULB_AT, ENDS, loopAt, POSTS, shareAt, SWITCH_AT } from '../../app/sims/electric-current/layout'
+import { awayFromSwitch, BULB_AT, ENDS, loopAt, POSTS, shareAt, SWITCH_AT } from '../../app/sims/electricity/layout'
 import { parts, stops } from '../../app/sims/electric-current/stops'
 import { writeLesson } from '../../app/sims/electric-current/written'
 

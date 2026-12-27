@@ -1,17 +1,11 @@
 import { expect, test } from '@playwright/test'
 import type { Page } from '@playwright/test'
-import { button, collectProblems, goThroughEveryStop, nextButton, turnOff3D, words } from './helpers'
+import { button, collectProblems, goThroughEveryStop, nextButton, openLesson as openAt, turnOff3D, words } from './helpers'
 
-const LESSON = '/lessons/how-does-electricity-flow'
+const SLUG = 'how-does-electricity-flow'
 const STOPS = 17
 
-async function openLesson(page: Page, stop = 1) {
-  if (stop > 1) {
-    await page.addInitScript(progress => localStorage.setItem('progress', JSON.stringify(progress)), { 'how-does-electricity-flow': { step: stop, steps: STOPS, finished: false } })
-  }
-  await page.goto(LESSON)
-  await expect(page.getByText(`${stop} of ${STOPS}`, { exact: true })).toBeVisible({ timeout: 60_000 })
-}
+const openLesson = (page: Page, stop?: number) => openAt(page, SLUG, STOPS, stop)
 
 test('fits the screen, and a tap on the switch lights the bulb', async ({ page }) => {
   const problems = collectProblems(page)
@@ -82,7 +76,7 @@ test.describe('the whole journey', () => {
   test('opens again without a connection, with its picture', async ({ page, context }) => {
     await openLesson(page)
     await expect(page.locator('canvas')).toHaveCount(1)
-    await expect.poll(() => page.evaluate(async path => Boolean(await caches.match(path)), LESSON), { timeout: 30_000 }).toBe(true)
+    await expect.poll(() => page.evaluate(async path => Boolean(await caches.match(path)), `/lessons/${SLUG}`), { timeout: 30_000 }).toBe(true)
     await page.waitForLoadState('networkidle')
     await context.setOffline(true)
     await page.reload()

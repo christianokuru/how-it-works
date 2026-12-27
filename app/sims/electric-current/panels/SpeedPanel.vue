@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { driftSpeed, WIRE } from '../engine'
+import { driftSpeed, WIRE } from '../../electricity/engine'
 import { useLab } from '../lab'
 
 const emit = defineEmits<{ tapped: [] }>()

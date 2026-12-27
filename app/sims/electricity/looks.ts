@@ -2,6 +2,7 @@
 import { AdditiveBlending, CanvasTexture, MeshBasicMaterial, MeshStandardMaterial, Sprite, SpriteMaterial } from 'three'
 import type { ColorRepresentation, MeshBasicMaterialParameters, MeshStandardMaterialParameters, Color } from 'three'
 import { glowColour } from './engine'
+import type { Metal } from './metals'
 
 export const colours = {
   background: 0x040608,
@@ -19,7 +20,17 @@ export const colours = {
   table: 0x10191f,
   glass: 0xbfd8e6,
   coldBulb: 0x4a5a66,
+  ruler: 0xc9b58a,
 } as const
+
+/** Each metal as a wire, and as atoms. A mix has a second kind of atom. */
+export const metalColours: Record<Metal, { wire: number, atom: number, second?: number }> = {
+  copper: { wire: colours.copper, atom: 0x804f38 },
+  aluminium: { wire: 0xd5dde2, atom: 0x9aa4ab },
+  iron: { wire: 0x6f767b, atom: 0x585c61 },
+  nichrome: { wire: 0x9b988f, atom: 0x63666a, second: 0xdfe6ea },
+  tungsten: { wire: 0x6b7075, atom: 0x5c6169 },
+}
 
 export const solid = (color: ColorRepresentation, more: MeshStandardMaterialParameters = {}) =>
   new MeshStandardMaterial({ color, roughness: 0.45, metalness: 0.1, ...more })

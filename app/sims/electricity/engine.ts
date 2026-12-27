@@ -1,11 +1,13 @@
 /**
- * The physics behind "How does electricity flow?".
+ * The physics behind the electricity lessons.
  * A torch: cells, a switch, one metre of copper wire and a bulb with a thin tungsten wire.
  *
  * No drawing and no page code in here. Everything is in SI units (metres, seconds, amperes, kelvin).
  * We choose the torch. The rest follows from it and from the measured values of copper and tungsten.
  * The bulb is a typical small one, not a copy of one real bulb.
  */
+import { COPPER_ELECTRONS, HOT_TUNGSTEN, METALS } from './metals'
+import type { Metal } from './metals'
 
 // ---------- nature
 
@@ -22,35 +24,6 @@ const ZERO_CELSIUS = 273
 export const toCelsius = (kelvin: number) => kelvin - ZERO_CELSIUS
 export const toKelvin = (celsius: number) => celsius + ZERO_CELSIUS
 
-const COPPER = {
-  /** Free electrons in a cubic metre: one for each atom. */
-  freeElectrons: 8.49e28,
-  /** Ohm metres, at 20 °C. */
-  resistivity: 1.68e-8,
-  /** How fast its free electrons dart about, with or without a push. */
-  electronSpeed: 1.57e6,
-  /** Metres from one atom to its nearest neighbour. */
-  spacing: 2.556e-10,
-  atomMass: 1.0552e-25,
-  /** Kelvin. Says how stiffly the atoms are held in place. */
-  debyeTemperature: 315,
-}
-
-const TUNGSTEN = {
-  /** Ohm metres, at the bulb's working temperature. */
-  hotResistivity: 7.3e-7,
-  /** Share of the heat a perfectly black wire would send out. */
-  emissivity: 0.30,
-  density: 19_300,
-  /** Joules to warm one kilogram by one kelvin. It rises a little as the wire gets hotter. */
-  heatCapacity: (temperature: number) => 132 + 0.02 * (temperature - ROOM),
-  /** Its resistance grows with temperature to this power. */
-  resistancePower: 1.2,
-  spacing: 2.741e-10,
-  atomMass: 3.0527e-25,
-  debyeTemperature: 310,
-}
-
 // ---------- the torch we chose
 
 export const CELL_VOLTS = 1.5
@@ -59,27 +32,46 @@ export const WIRE = { length: 1, area: 1e-6 } as const
 export const BULB = { volts: 3, amperes: 0.30, temperature: 2500 } as const
 
 /** Copper atoms side by side in one millimetre. */
-export const ATOMS_PER_MILLIMETRE = 1e-3 / COPPER.spacing
+export const ATOMS_PER_MILLIMETRE = 1e-3 / METALS.copper.spacing
 
-const wireResistance = COPPER.resistivity * WIRE.length / WIRE.area
+// ---------- resistance
+
+/** Ohm metres. This straight line is only a good guide: far above 20 °C, real metals bend away from it a little. */
+export const resistivityOf = (metal: Metal, temperature = ROOM) =>
+  METALS[metal].resistivity * (1 + METALS[metal].heatEffect * (temperature - ROOM))
+
+export interface Wire {
+  metal: Metal
+  /** Metres. */
+  length: number
+  /** Square metres. */
+  area: number
+  /** Kelvin. */
+  temperature?: number
+}
+
+/** R = ρL ÷ A, in ohms. */
+export const resistanceOf = ({ metal, length, area, temperature }: Wire) => resistivityOf(metal, temperature) * length / area
+
+const wireResistance = resistanceOf({ metal: 'copper', ...WIRE })
 
 /** How long and thin the bulb's wire must be to reach its temperature with exactly this push and current. */
 export const FILAMENT = (() => {
   const resistance = BULB.volts / BULB.amperes
-  const heatPerArea = TUNGSTEN.emissivity * STEFAN_BOLTZMANN * (BULB.temperature ** 4 - ROOM ** 4)
+  const heatPerArea = HOT_TUNGSTEN.emissivity * STEFAN_BOLTZMANN * (BULB.temperature ** 4 - ROOM ** 4)
   const surface = BULB.volts * BULB.amperes / heatPerArea
-  const radius = Math.cbrt(surface * TUNGSTEN.hotResistivity / (2 * Math.PI ** 2 * resistance))
+  const radius = Math.cbrt(surface * HOT_TUNGSTEN.resistivity / (2 * Math.PI ** 2 * resistance))
   const length = surface / (2 * Math.PI * radius)
   const area = Math.PI * radius ** 2
-  return { resistance, surface, radius, length, area, mass: TUNGSTEN.density * area * length }
+  return { resistance, surface, radius, length, area, mass: HOT_TUNGSTEN.density * area * length }
 })()
 
 const filamentResistance = (temperature: number) =>
-  FILAMENT.resistance * (temperature / BULB.temperature) ** TUNGSTEN.resistancePower
+  FILAMENT.resistance * (temperature / BULB.temperature) ** HOT_TUNGSTEN.resistancePower
 
 /** Watts the hot wire sends out as heat and light. */
 const radiated = (temperature: number) =>
-  TUNGSTEN.emissivity * STEFAN_BOLTZMANN * FILAMENT.surface * (temperature ** 4 - ROOM ** 4)
+  HOT_TUNGSTEN.emissivity * STEFAN_BOLTZMANN * FILAMENT.surface * (temperature ** 4 - ROOM ** 4)
 
 // ---------- the circuit
 
@@ -97,39 +89,42 @@ export interface Flow {
   temperature: number
   /** Watts turned into heat in the bulb's wire. */
   bulbHeat: number
-  /** Watts turned into heat in all the copper. */
+  /** Watts turned into heat in the rest of the loop. */
   wireHeat: number
 }
 
-/** What flows through the loop with this push while the bulb's wire is this hot. A gap anywhere means a push of 0. */
-export function flowAt(volts: number, temperature: number): Flow {
+/**
+ * What flows through the loop with this push while the bulb's wire is this hot. A gap anywhere means a push of 0.
+ * `rest` is the resistance of everything in the loop except the bulb, in ohms.
+ */
+export function flowAt(volts: number, temperature: number, rest = wireResistance): Flow {
   const resistance = filamentResistance(temperature)
-  const current = volts / (resistance + wireResistance)
-  return { current, temperature, bulbHeat: current ** 2 * resistance, wireHeat: current ** 2 * wireResistance }
+  const current = volts / (resistance + rest)
+  return { current, temperature, bulbHeat: current ** 2 * resistance, wireHeat: current ** 2 * rest }
 }
 
 /** The bulb settles where it sends out exactly as much heat as the current makes. */
-export function steadyFlow(volts: number): Flow {
+export function steadyFlow(volts: number, rest = wireResistance): Flow {
   let cold = ROOM
   let hot = 4000
   for (let step = 0; step < 60; step++) {
     const middle = (cold + hot) / 2
-    if (flowAt(volts, middle).bulbHeat > radiated(middle)) cold = middle
+    if (flowAt(volts, middle, rest).bulbHeat > radiated(middle)) cold = middle
     else hot = middle
   }
-  return flowAt(volts, volts === 0 ? ROOM : cold)
+  return flowAt(volts, volts === 0 ? ROOM : cold, rest)
 }
 
 /** The bulb heats up so fast that longer steps would overshoot. */
 const LONGEST_STEP = 2e-5
 
 /** How hot the bulb's wire is a little later. */
-export function warm(volts: number, temperature: number, seconds: number): number {
+export function warm(volts: number, temperature: number, seconds: number, rest = wireResistance): number {
   const steps = Math.ceil(seconds / LONGEST_STEP)
   let now = temperature
   for (let step = 0; step < steps; step++) {
-    const gained = (flowAt(volts, now).bulbHeat - radiated(now)) * seconds / steps
-    now += gained / (FILAMENT.mass * TUNGSTEN.heatCapacity(now))
+    const gained = (flowAt(volts, now, rest).bulbHeat - radiated(now)) * seconds / steps
+    now += gained / (FILAMENT.mass * HOT_TUNGSTEN.heatCapacity(now))
   }
   return now
 }
@@ -141,18 +136,18 @@ export const chargePassed = (current: number, seconds: number) => current * seco
 export const electronsIn = (coulombs: number) => coulombs / ELECTRON_CHARGE
 
 /** Metres a second that the whole crowd of electrons moves along the copper wire. */
-export const driftSpeed = (current: number) => current / (COPPER.freeElectrons * WIRE.area * ELECTRON_CHARGE)
+export const driftSpeed = (current: number) => current / (COPPER_ELECTRONS.density * WIRE.area * ELECTRON_CHARGE)
 
 /** One electron's life in the copper, from the Drude model. */
 export const electronLife = (() => {
-  const betweenBumps = ELECTRON_MASS / (COPPER.freeElectrons * ELECTRON_CHARGE ** 2 * COPPER.resistivity)
+  const betweenBumps = ELECTRON_MASS / (COPPER_ELECTRONS.density * ELECTRON_CHARGE ** 2 * METALS.copper.resistivity)
   return {
-    speed: COPPER.electronSpeed,
+    speed: COPPER_ELECTRONS.speed,
     /** Seconds from one bump to the next. */
     betweenBumps,
     /** The same, counted in atoms it passes. */
-    atomsBetweenBumps: betweenBumps * COPPER.electronSpeed / COPPER.spacing,
-    freePerCubicMillimetre: COPPER.freeElectrons * 1e-9,
+    atomsBetweenBumps: betweenBumps * COPPER_ELECTRONS.speed / METALS.copper.spacing,
+    freePerCubicMillimetre: COPPER_ELECTRONS.density * 1e-9,
   }
 })()
 
@@ -187,11 +182,15 @@ export const socketShift = (current: number, seconds: number) =>
 // ---------- heat and light
 
 /** How far an atom shakes from its place, as a share of the distance to its neighbour (Debye model). */
-export function shakeOf(temperature: number, metal: 'copper' | 'tungsten' = 'copper') {
-  const { atomMass, debyeTemperature, spacing } = metal === 'copper' ? COPPER : TUNGSTEN
+export function shakeOf(temperature: number, metal: Metal = 'copper') {
+  const { atomMass, debyeTemperature, spacing } = METALS[metal]
   const reduced = PLANCK / (2 * Math.PI)
   return Math.sqrt(9 * reduced ** 2 * temperature / (atomMass * BOLTZMANN * debyeTemperature ** 2)) / spacing
 }
+
+/** How hot a wire gets when all its heat leaves as light and heat rays, in kelvin. Moving air would cool it more. */
+export const temperatureOfHeater = (watts: number, surface: number, emissivity: number) =>
+  (watts / (emissivity * STEFAN_BOLTZMANN * surface) + ROOM ** 4) ** 0.25
 
 /** The light a glowing wire sends out at one wavelength (Planck's law). Only good for comparing. */
 const lightAt = (wavelength: number, temperature: number) =>

@@ -1,7 +1,8 @@
 /** The guided lesson: what each stop says and shows. Numbers come from the engine, so change the words and not the numbers. */
 import { adds, decimal, follows } from '../core/text'
 import type { BaseStop } from '../core/tour'
-import { amps, facts, oneCell, twoCells } from './facts'
+import { amps } from '../electricity/units'
+import { facts, oneCell, twoCells } from './facts'
 import { WRITTEN } from './lab'
 import type { Lab, Look } from './lab'
 

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { amps, celsius } from '../facts'
+import { amps, celsius } from '../../electricity/units'
 import { useLab } from '../lab'
 
 const emit = defineEmits<{ tapped: [] }>()

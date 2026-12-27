@@ -1,7 +1,6 @@
 <script setup lang="ts">
-import { amps } from '../facts'
+import { amps } from '../../electricity/units'
 import { useLab } from '../lab'
-import GuessRow from './GuessRow.vue'
 
 const emit = defineEmits<{ tapped: [] }>()
 const { guess, flow } = useLab()
@@ -10,7 +9,8 @@ const answers = [{ value: 'less', name: 'Less' }, { value: 'same', name: 'The sa
 
 <template>
   <div>
-    <GuessRow
+    <LessonPanelsGuessRow
+      v-model="guess"
       :options="answers"
       right="same"
       @guessed="emit('tapped')"

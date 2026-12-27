@@ -7,11 +7,12 @@ import type { Label } from '../core/labels'
 import { createStage } from '../core/stage'
 import { createView } from '../core/view'
 import type { FindNearest } from '../core/view'
+import { WIRE_RADIUS } from './crowd'
 import type { Crowd } from './crowd'
 import { createInside, TAP_REACH } from './inside'
-import type { End, Live, Picture, View } from './lab'
 import { BATTERY_AT, ENDS, SWITCH_AT, WAYS_IN } from './layout'
 import { colours, createGlowPicture, smooth } from './looks'
+import type { End, Live, Picture, View } from './picture'
 import { createTorch } from './torch'
 
 /** What the visitor touched in the picture. */
@@ -54,12 +55,12 @@ export function createScene(host: HTMLElement, { calm, live, biggest, onTap, onZ
   let waiting: readonly Label[] = []
   let labelsShown = false
 
-  function shotOf({ view, meters }: Picture): Shot {
+  function shotOf({ view, meters, widest }: Picture): Shot {
     switch (view) {
       // From the other side, the bulb doesn't hide the meter behind it.
       case 'torch': return { target: [0, 2, -34], distance: fit(128, 196), turn: meters ? -0.8 : 0.16, tilt: 0.66, sway: 0.08 }
       case 'battery': return { target: [BATTERY_AT[0], 2, BATTERY_AT[2]], distance: fit(62, 172), turn: 0.12, tilt: 0.42, sway: 0.08 }
-      case 'wire': return { target: [0, -0.35, 0], distance: fit(8.2, 9.4), turn: 0.32, tilt: 0.24, sway: 0.1 }
+      case 'wire': return { target: [0, -0.35, 0], distance: fit(8.2, 9.4) * widest / WIRE_RADIUS, turn: 0.32, tilt: 0.24, sway: 0.1 }
       case 'bulb': return { target: [0, -0.35, 0], distance: fit(6, 7.6), turn: 0.32, tilt: 0.24, sway: 0.1 }
       case 'ride': return { target: inside.followedAt(), distance: 6.6, turn: -0.6, tilt: 0.2, sway: 0.1 }
     }

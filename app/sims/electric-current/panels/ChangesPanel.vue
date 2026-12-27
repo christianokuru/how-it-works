@@ -1,8 +1,8 @@
 <script setup lang="ts">
-import type { Cell } from '../engine'
+import type { Cell } from '../../electricity/engine'
 import { useLab } from '../lab'
-import type { Gap } from '../lab'
-import BulbReadings from './BulbReadings.vue'
+import type { Gap } from '../../electricity/picture'
+import BulbReadings from '../../electricity/BulbReadings.vue'
 
 interface Change {
   name: string
@@ -20,7 +20,7 @@ const changes: readonly Change[] = [
 ]
 
 const emit = defineEmits<{ tapped: [] }>()
-const { gap, cells } = useLab()
+const { gap, cells, readings } = useLab()
 const chosen = ref<Change | null>(null)
 
 /** Tapping the same change again puts the torch back. */
@@ -50,6 +50,9 @@ const make = (change: Change) => {
         {{ change.name }}
       </LessonButton>
     </div>
-    <BulbReadings class="mt-1.5" />
+    <BulbReadings
+      class="mt-1.5"
+      v-bind="readings"
+    />
   </div>
 </template>

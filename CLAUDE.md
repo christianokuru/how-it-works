@@ -80,12 +80,17 @@ app/
       reader.ts              reads one drawing, without 3D, for the demo
       Demo.vue               something to try on the topic's page: draw a digit, a network reads it
       Sim.vue                joins everything, inside LessonTour. Takes `startAt`, tells the page `opened` and `reached`
-    electric-current/        "How does electricity flow?". Same file names as above, and:
-      engine.ts              the circuit: current, heat, light, drift, the socket. SI units. No DOM, no three.js, no Vue
+    electricity/             shared by the electricity lessons. Not a lesson itself:
+      engine.ts              the circuit: current, resistance, heat, light, drift, the socket. SI units. No DOM, no three.js, no Vue
+      metals.ts              measured values of the metals
       crowd.ts               the moving electrons (Drude model), in picture units. The same rules as engine.ts
+      picture.ts             what a lesson tells the scene to draw
       layout.ts              where the parts of the torch are, and the path of the loop
-      scene.ts               joins torch.ts (the torch on the table) and inside.ts (the inside of a wire)
+      scene.ts               joins torch.ts (the torch on the table), testWire.ts (the wire being tested) and inside.ts (the inside of a wire)
       looks.ts               the 3D colours and materials
+      TorchLesson.vue        LessonTour with the 3D torch in it. A lesson's Sim.vue adds words and panels
+    electric-current/        "How does electricity flow?". lab, stops, panels and so on, as in neural-network
+    resistance/              "How does resistance slow a current?". The same, and heater.ts: a heater and its cable
 config/offline.ts            installing and offline use
 server/routes/               robots.txt, written while the site is built. No server runs
 public/share/                share pictures: site.jpg, and one per lesson named after its slug
@@ -172,6 +177,18 @@ For the electricity lesson (3 V, 0.30 A bulb, 1 m of 1 mm² copper):
 | One cell turned round, and both | 0 A, and 0.30 A the other way |
 
 Also check that the drift from the current agrees with the drift from the push on one electron. In the moving crowd, the heat the atoms gain must equal the work the push does.
+
+For the resistance lesson (a test wire of 0.11 mm², at 20 °C):
+
+| Check | Expected |
+|---|---|
+| 1 m of nichrome, and of copper | 10 Ω, and 0.15 Ω |
+| Twice the length, and twice the area | 20 Ω, and 5 Ω |
+| Current through the bulb with copper, and with nichrome, in the loop | 0.30 A, and 0.18 A |
+| Copper at 1,000 °C, next to 20 °C | about 4.8 times the resistance |
+| Nichrome next to copper | about 65 times. The picture shows about 8 times, and says so |
+| Heater of 1,000 W at 230 V | 4.35 A, 52.9 Ω, 8.4 m of wire at about 860 °C |
+| Its cable | about 1.7 W |
 
 ## 8. Quality
 

@@ -1,11 +1,10 @@
 <script setup lang="ts">
-import type { Cell } from './engine'
-import { useExplorer } from './explore'
+import type { Cell } from '../electricity/engine'
 import { SOCKET_SLOWER, useLab } from './lab'
-import BulbReadings from './panels/BulbReadings.vue'
+import BulbReadings from '../electricity/BulbReadings.vue'
 
+const { depth } = defineProps<{ depth: number }>()
 const lab = useLab()
-const { depth } = useExplorer()
 const { closed, cells, socket, push, volts } = lab
 
 const count = computed({
@@ -28,7 +27,7 @@ const text = computed(() => {
   if (!closed.value) return 'The switch is open, so there’s no full loop.'
   if (push.value === 0) return 'The cells push against each other: 1.5 V − 1.5 V = 0 V.'
   if (socket.value) return `This push swaps direction like a socket’s, but at a safe 3 V. It’s slowed down ${SOCKET_SLOWER} times.`
-  return texts[depth.value]!()
+  return texts[depth]!()
 })
 </script>
 
@@ -38,7 +37,10 @@ const text = computed(() => {
       :title="title"
       :text="text"
     />
-    <BulbReadings class="mt-2" />
+    <BulbReadings
+      class="mt-2"
+      v-bind="lab.readings.value"
+    />
     <div class="mt-2 grid grid-cols-2 gap-2">
       <LessonButton
         :pressed="closed"

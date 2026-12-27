@@ -75,6 +75,8 @@ function layAtoms(wireRadius: number) {
 /** `random` gives numbers from 0 to 1. A seeded one makes the same crowd every time. */
 export function createCrowd(random: () => number = Math.random, wireRadius = WIRE_RADIUS) {
   const atoms = layAtoms(wireRadius)
+  /** How close to the middle of an atom an electron has to come to bump. */
+  let touch = TOUCH
   const atomAt = new Map(atoms.map(atom => [placeKey(atom.x, atom.y, atom.z), atom]))
   /** The atom an electron at this place touches, if any. */
   const touching = (x: number, y: number, z: number) => {
@@ -83,7 +85,7 @@ export function createCrowd(random: () => number = Math.random, wireRadius = WIR
     if (!atom) return null
     const away = [x - place[0], y - place[1], z - place[2]] as const
     const distance = Math.hypot(...away)
-    return distance < TOUCH ? { atom, away, distance } : null
+    return distance < touch ? { atom, away, distance } : null
   }
 
   const createElectron = (): Electron => {
@@ -102,6 +104,7 @@ export function createCrowd(random: () => number = Math.random, wireRadius = WIR
 
   let shift = 0
   let drift = 0
+  let bumps = 0
 
   function bounceOffWall(electron: Electron) {
     const limit = wireRadius - ELECTRON_RADIUS
@@ -135,6 +138,7 @@ export function createCrowd(random: () => number = Math.random, wireRadius = WIR
     electron.vy *= slower
     electron.vz *= slower
     electron.bumps++
+    bumps++
   }
 
   function moveAll(seconds: number, push: number) {
@@ -163,6 +167,17 @@ export function createCrowd(random: () => number = Math.random, wireRadius = WIR
     /** How fast it moved during the last `move`. */
     get drift() { return drift },
 
+    /** How often electrons have hit an atom, all together. */
+    get bumps() { return bumps },
+
+    /**
+     * How much the atoms are in the way: 1 stops every electron that touches one, and 0 none.
+     * In neat rows electrons slip through as waves, and only shaking or uneven atoms bump them.
+     */
+    block(share: number) {
+      touch = TOUCH * Math.sqrt(share)
+    },
+
     /** Lets time pass. A push of 1 is what two cells give, and below zero is the other way. */
     move(seconds: number, push: number) {
       if (seconds <= 0) return
@@ -182,3 +197,9 @@ export function createCrowd(random: () => number = Math.random, wireRadius = WIR
 /** The share of electrons that are heading towards the + end right now. */
 export const shareHeadingForward = ({ electrons }: Pick<Crowd, 'electrons'>) =>
   electrons.filter(({ vx }) => vx > 0).length / electrons.length
+
+/** The number of an electron that is easy to see from the front. */
+export function nearestToMiddle({ electrons, wireRadius }: Crowd) {
+  const away = electrons.map(({ x, y, z }) => Math.hypot(x, y, z - wireRadius / 2))
+  return away.indexOf(Math.min(...away))
+}

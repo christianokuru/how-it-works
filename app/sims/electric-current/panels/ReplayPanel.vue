@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { percent } from '../../core/text'
-import { pushMeetsAfter, pushReached } from '../engine'
+import { pushMeetsAfter, pushReached } from '../../electricity/engine'
 import { isPushRunning, useLab } from '../lab'
 
 const emit = defineEmits<{ tapped: [] }>()

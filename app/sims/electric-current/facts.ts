@@ -1,21 +1,14 @@
 /** Numbers the lesson's text quotes. They all come from the engine. */
 import {
   ATOMS_PER_MILLIMETRE, BULB, driftSpeed, electronLife, electronsIn, FILAMENT, pushOf, SOCKET_HERTZ, socketShift, steadyFlow, toCelsius, WIRE,
-} from './engine'
-import { decimal } from '../core/text'
+} from '../electricity/engine'
+import { amps, roughly } from '../electricity/units'
 
 /** The circuit with one cell, and with two. */
 export const oneCell = steadyFlow(pushOf([1]))
 export const twoCells = steadyFlow(pushOf([1, 1]))
 
 const billionBillions = (count: number) => (count / 1e18).toFixed(1)
-/** 2,225 becomes "2,200", for the text. */
-const roughly = (number: number, step: number) => (Math.round(number / step) * step).toLocaleString('en-GB')
-
-export const amps = (current: number) => `${decimal(Math.abs(current))} A`
-export const volts = (push: number) => `${Math.abs(push).toFixed(1)} V`
-export const celsius = (kelvin: number) => `${Math.round(toCelsius(kelvin)).toLocaleString('en-GB')} °C`
-
 const drift = driftSpeed(twoCells.current)
 
 export const facts = {

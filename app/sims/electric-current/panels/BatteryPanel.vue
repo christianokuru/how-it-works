@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { useLab } from '../lab'
-import type { End } from '../lab'
+import type { End } from '../../electricity/picture'
 
 const emit = defineEmits<{ tapped: [] }>()
 const lab = useLab()

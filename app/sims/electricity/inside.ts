@@ -7,8 +7,8 @@ import type { Point } from '../core/types'
 import { ATOM_RADIUS, ELECTRON_RADIUS, NEXT_ATOM, PIECE, WIRE_RADIUS } from './crowd'
 import type { Crowd, Electron } from './crowd'
 import { brightnessOf, shakeOf, toKelvin } from './engine'
-import type { Live, Picture } from './lab'
-import { colours, flat, forScreen, glowSprite, hotColour, smooth, solid } from './looks'
+import { colours, flat, forScreen, glowSprite, hotColour, metalColours, smooth, solid } from './looks'
+import type { Live, Picture } from './picture'
 
 /** Both ends of the piece fade away between these places. */
 const FADE_FROM = 9.6
@@ -22,6 +22,8 @@ const TRAIL_EVERY = 0.12
 /** Hot copper starts to glow at about this heat. */
 const FIRST_GLOW = toKelvin(525)
 const FULL_GLOW = toKelvin(1300)
+/** Nichrome is about 20% chromium. */
+const SECOND_SHARE = 0.2
 const UP = new Vector3(0, 1, 0)
 const STRAIGHT = new Quaternion()
 
@@ -91,6 +93,8 @@ export function createInside(scene: Scene, glowPicture: CanvasTexture, biggest: 
   const head = add(new ConeGeometry(0.28, 0.62, 16).rotateZ(-Math.PI / 2), arrowLook)
 
   const phases = biggest.atoms.map(() => Math.random() * 100)
+  /** Decides which atoms are of the second kind in a mix. */
+  const kinds = biggest.atoms.map(() => Math.random())
   let centre = 0
   let crowd = biggest
   let trail: Point[] = []
@@ -119,25 +123,23 @@ export function createInside(scene: Scene, glowPicture: CanvasTexture, biggest: 
   }
 
   function drawAtoms(picture: Picture, live: Live, camera: PerspectiveCamera, now: number, target: Electron) {
-    const thin = picture.view === 'bulb'
-    const heat = thin ? live.temperature : picture.copperHeat
+    const heat = picture.heat ?? live.temperature
     // The average shake in all directions together, turned into the reach of a swing in each one.
-    const reach = shakeOf(heat, thin ? 'tungsten' : 'copper') * NEXT_ATOM * Math.sqrt(2 / 3)
-    const glow = thin ? forScreen(brightnessOf(heat) * 1.5) : 0.75 * smooth(heat, FIRST_GLOW, FULL_GLOW)
+    const reach = shakeOf(heat, picture.metal) * NEXT_ATOM * Math.sqrt(2 / 3)
+    const glow = picture.metal === 'tungsten' ? forScreen(brightnessOf(heat) * 1.5) : 0.75 * smooth(heat, FIRST_GLOW, FULL_GLOW)
     hotColour(Math.max(900, heat), glowing)
-    if (thin) colour.setRGB(0.36, 0.38, 0.41)
-    else colour.setRGB(0.5, 0.31, 0.22)
-    atomLook.color.copy(colour).lerp(glowing, glow * 0.6)
+    const { atom: first, second = first } = metalColours[picture.metal]
     atomLook.emissive.copy(glowing).multiplyScalar(glow * 0.8)
 
     crowd.atoms.forEach((atom, i) => {
       const x = wrap(atom.x - centre)
       const time = now * 0.011 + phases[i]!
+      atoms.setColorAt(i, colour.set(kinds[i]! < SECOND_SHARE ? second : first).lerp(glowing, Math.min(1, glow * 1.3)))
       dummy.position.set(x + Math.sin(time * 2.1) * reach, atom.y + Math.sin(time * 2.7 + 1) * reach, atom.z + Math.sin(time * 2.3 + 2) * reach)
       setPart(atoms, i, shownAt(x) * clearness(x, atom.y, atom.z, camera, target, picture.view === 'ride') * appeared)
     })
     atoms.count = crowd.atoms.length
-    atoms.instanceMatrix.needsUpdate = true
+    atoms.instanceMatrix.needsUpdate = atoms.instanceColor!.needsUpdate = true
   }
 
   function drawElectrons(picture: Picture, camera: PerspectiveCamera) {

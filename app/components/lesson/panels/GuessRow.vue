@@ -1,10 +1,8 @@
 <script setup lang="ts">
-import { useLab } from '../lab'
-
 /** Two answers to choose from. After the guess it says whether it was right. */
 const { options, right } = defineProps<{ options: readonly { value: string, name: string }[], right: string }>()
 const emit = defineEmits<{ guessed: [] }>()
-const { guess } = useLab()
+const guess = defineModel<string | null>({ required: true })
 watch(guess, now => now !== null && emit('guessed'))
 </script>
 

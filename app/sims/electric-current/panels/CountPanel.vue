@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { decimal } from '../../core/text'
-import { chargePassed } from '../engine'
+import { chargePassed } from '../../electricity/engine'
 import { useLab } from '../lab'
 
 const emit = defineEmits<{ tapped: [] }>()

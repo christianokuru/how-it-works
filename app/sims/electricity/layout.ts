@@ -16,6 +16,12 @@ export const POSTS: readonly [Point, Point] = [[-70, 0, -50], [-70, 0, -22]]
 /** The piece of wire that can be cut out. */
 export const PIECE_FROM: Point = [-46, 0, 0]
 export const PIECE_TO: Point = [-26, 0, 0]
+/** The wire being tested lies along the front. All of it is two metres long. */
+export const TEST_FROM = -50
+export const TEST_TO = 50
+export const TEST_METRES = 2
+/** Where the clip is when it leaves this many metres to test. */
+export const testEnd = (metres: number) => TEST_FROM + (TEST_TO - TEST_FROM) * metres / TEST_METRES
 export const METERS: readonly [before: Point, after: Point] = [[20, 0, 0], [70, 0, -60]]
 /** Places on the wire where a tap means "go inside". */
 export const WAYS_IN: readonly Point[] = [-55, -40, -20, 0, 20, 40, 55].map(x => [x, 0, 0])

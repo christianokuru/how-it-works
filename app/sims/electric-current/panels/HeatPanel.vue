@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import { percent } from '../../core/text'
-import { shakeOf, toKelvin } from '../engine'
-import { celsiusOf, useLab } from '../lab'
+import { shakeOf, toKelvin } from '../../electricity/engine'
+import { celsiusOf } from '../../electricity/units'
+import { useLab } from '../lab'
 
 /** Copper melts at 1,085 °C, so the slider stops before it. */
 const HOTTEST = 1000

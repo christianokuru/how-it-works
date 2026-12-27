@@ -6,11 +6,12 @@ import type { BufferGeometry, CanvasTexture, Material, Scene } from 'three'
 import type { Point } from '../core/types'
 import { WIRE_RADIUS } from './crowd'
 import { brightnessOf, pushMeetsAfter, pushReached } from './engine'
-import type { End, Live, Picture } from './lab'
 import {
-  awayFromSwitch, BATTERY_AT, BULB_AT, CELL_LENGTH, ENDS, LAMP_AT, loopAt, METERS, PIECE_FROM, PIECE_TO, POSTS, shareAt, SWITCH_AT,
+  awayFromSwitch, BATTERY_AT, BULB_AT, CELL_LENGTH, ENDS, LAMP_AT, loopAt, METERS, PIECE_FROM, PIECE_TO, POSTS, shareAt, SWITCH_AT, TEST_FROM, TEST_TO, testEnd,
 } from './layout'
 import { colours, flat, forScreen, glowSprite, hotColour, smooth, solid } from './looks'
+import type { End, Live, Picture } from './picture'
+import { createTestWire, leadAt } from './testWire'
 
 const BEADS = 150
 const ARROWS = 14
@@ -71,15 +72,18 @@ export function createTorch(scene: Scene, glowPicture: CanvasTexture) {
     bulb: shareAt(BULB_AT),
     plus: shareAt([ENDS[1][0], 0, ENDS[1][2]]),
   }
-  const wires = [
-    add(wireBetween(shares.minus - 0.004, shares.firstPost), copper),
-    add(wireBetween(shares.secondPost, shares.pieceFrom), copper),
-    add(wireBetween(shares.pieceTo, shares.bulb), copper),
-    add(wireBetween(shares.bulb, shares.plus + 0.004), copper),
+  const backWires = [add(wireBetween(shares.minus - 0.004, shares.firstPost), copper), add(wireBetween(shares.bulb, shares.plus + 0.004), copper)]
+  const frontWires = [add(wireBetween(shares.secondPost, shares.pieceFrom), copper), add(wireBetween(shares.pieceTo, shares.bulb), copper)]
+  /** What is left of the front when a test wire takes its middle. */
+  const testLeads = [
+    add(wireBetween(shares.secondPost, shareAt([TEST_FROM, 0, 0])), copper),
+    add(wireBetween(shareAt([TEST_TO, 0, 0]), shares.bulb), copper),
   ]
+  const testWire = createTestWire(copper)
+  group.add(testWire.group)
   const piece = add(wireBetween(shares.pieceFrom, shares.pieceTo), copper)
   const plastic = add(lying(WIRE_RADIUS * 1.25, PIECE_TO[0] - PIECE_FROM[0]), solid(colours.plastic), [(PIECE_FROM[0] + PIECE_TO[0]) / 2, 0, 0])
-  for (const wire of [...wires, piece]) wire.renderOrder = 2
+  for (const wire of [...backWires, ...frontWires, ...testLeads, piece]) wire.renderOrder = 2
 
   // ---------- battery
   const [batteryX, batteryY, batteryZ] = BATTERY_AT
@@ -108,32 +112,36 @@ export function createTorch(scene: Scene, glowPicture: CanvasTexture) {
   lever.rotation.x = OPEN_ANGLE
 
   // ---------- bulb
-  add(new CylinderGeometry(7, 7, 12, 28), metal, [BULB_AT[0], 3, BULB_AT[2]])
+  const bulb = new Group()
+  group.add(bulb)
+  add(new CylinderGeometry(7, 7, 12, 28), metal, [BULB_AT[0], 3, BULB_AT[2]], bulb)
   const zigzag = [[-4, 9], [-5, 21], [-3, 26], [-1.5, 21], [0, 26], [1.5, 21], [3, 26], [5, 21], [4, 9]] as const
   const thinWire = new CatmullRomCurve3(zigzag.map(([x, y]) => new Vector3(BULB_AT[0] + x, y, BULB_AT[2])), false, 'catmullrom', 0.1)
   const filamentLook = flat(colours.coldBulb)
-  add(new TubeGeometry(thinWire, 90, 0.42, 8), filamentLook)
-  const glass = add(new SphereGeometry(15, 36, 26), solid(colours.glass, { transparent: true, opacity: 0.17, roughness: 0.08, depthWrite: false }), LAMP_AT)
+  add(new TubeGeometry(thinWire, 90, 0.42, 8), filamentLook, [0, 0, 0], bulb)
+  const glass = add(new SphereGeometry(15, 36, 26), solid(colours.glass, { transparent: true, opacity: 0.17, roughness: 0.08, depthWrite: false }), LAMP_AT, bulb)
   glass.renderOrder = 3
   const lamp = new PointLight(0xffffff, 0, 0, 0)
   lamp.position.set(...LAMP_AT)
   const lampGlow = glowSprite(glowPicture, 0xffffff, 1)
   lampGlow.position.copy(lamp.position)
-  group.add(lamp, lampGlow)
+  bulb.add(lamp, lampGlow)
 
   // ---------- table
   const tableLook = solid(colours.table, { roughness: 0.9, transparent: true, depthWrite: false })
   add(new CircleGeometry(230, 64).rotateX(-Math.PI / 2), tableLook, [0, -7.5, -34]).renderOrder = -1
 
   // ---------- things some stops add
-  const meters = METERS.map((at) => {
+  const createMeter = (at: Point) => {
     const meter = new Group()
     meter.position.set(...at)
     group.add(meter)
     add(new CylinderGeometry(9, 9, 5, 36), solid(colours.cell), [0, 3, 0], meter)
     add(new CylinderGeometry(7, 7, 0.6, 36), flat(colours.background), [0, 5.6, 0], meter)
     return meter
-  })
+  }
+  const meters = METERS.map(createMeter)
+  const meterForBulb = createMeter(BULB_AT)
   const beads = many(new SphereGeometry(1.25, 12, 10), flat(0xffffff), BEADS)
   const arrows = many(new ConeGeometry(3.4, 9, 20).rotateX(Math.PI / 2), flat(0xffffff), ARROWS)
   const testers = { minus: add(new SphereGeometry(2, 20, 14), flat(colours.followed)), plus: add(new SphereGeometry(2, 20, 14), flat(colours.followed)) }
@@ -151,6 +159,11 @@ export function createTorch(scene: Scene, glowPicture: CanvasTexture) {
     const at = loopAt(share)
     const inSwitch = share > shares.firstPost && share < shares.secondPost
     if (inSwitch) return { at: [at[0], SWITCH_AT[1] + 2.4, at[2]], shown: picture.closed }
+    const { test } = picture
+    if (test?.between && at[2] === 0) {
+      const clip = testEnd(test.between)
+      if (at[0] > clip && at[0] < TEST_TO) return { at: leadAt(at[0], clip), shown: true }
+    }
     const inGap = picture.gap !== null && share > shares.pieceFrom && share < shares.pieceTo
     return { at, shown: !inGap }
   }
@@ -203,14 +216,19 @@ export function createTorch(scene: Scene, glowPicture: CanvasTexture) {
     group,
 
     show(picture: Picture) {
-      const { cells: ways, socket } = picture
+      const { cells: ways, supply: hasSupply, test } = picture
       cells.forEach((cell, i) => {
-        cell.visible = !socket && i < ways.length
+        cell.visible = !hasSupply && i < ways.length
         cell.rotation.y = ways[i] === -1 ? Math.PI : 0
       })
-      link.visible = !socket && ways.length < 2
-      supply.visible = socket
-      piece.visible = picture.gap === null
+      link.visible = !hasSupply && ways.length < 2
+      supply.visible = hasSupply
+      for (const wire of frontWires) wire.visible = !test
+      for (const lead of testLeads) lead.visible = test !== null
+      testWire.show(picture)
+      bulb.visible = !picture.meterForBulb
+      meterForBulb.visible = picture.meterForBulb
+      piece.visible = !test && picture.gap === null
       plastic.visible = picture.gap === 'plastic'
       beads.visible = picture.seeThrough && picture.view === 'torch'
       arrows.visible = picture.arrows !== null
@@ -225,6 +243,9 @@ export function createTorch(scene: Scene, glowPicture: CanvasTexture) {
       const goal = picture.seeThrough ? 0.3 : 1
       copper.opacity = solidness * goal
       copper.depthWrite = copper.opacity > 0.98
+      // Its colour tells which metal it is, so it stays easier to see than the wires around it.
+      testWire.look.opacity = Math.max(copper.opacity, 0.6 * solidness)
+      testWire.look.depthWrite = copper.depthWrite
       tableLook.opacity = solidness
       group.visible = distance > 21
 

@@ -1,17 +1,13 @@
 import { computed, inject, provide, ref, shallowRef } from 'vue'
 import type { InjectionKey } from 'vue'
-import { createCrowd, DARTING, NEXT_ATOM, shareHeadingForward } from './crowd'
-import type { Crowd } from './crowd'
+import { createCrowd, DARTING, nearestToMiddle, NEXT_ATOM, shareHeadingForward } from '../electricity/crowd'
+import type { Crowd } from '../electricity/crowd'
 import {
-  BULB, driftSpeed, electronLife, pushMeetsAfter, pushOf, pushReached, ROOM, socketPush, steadyFlow, toCelsius, warm,
-} from './engine'
-import type { Cell } from './engine'
-
-/** The torch, its battery, a piece of copper from inside, one electron up close, or the bulb's thin wire from inside. */
-export type View = 'torch' | 'battery' | 'wire' | 'ride' | 'bulb'
-/** Something that breaks the loop. */
-export type Gap = 'cut' | 'plastic'
-export type End = 'minus' | 'plus'
+  BULB, driftSpeed, electronLife, pushMeetsAfter, pushOf, pushReached, ROOM, socketPush, steadyFlow, warm,
+} from '../electricity/engine'
+import type { Cell } from '../electricity/engine'
+import { plainPicture } from '../electricity/picture'
+import type { End, Gap, Live, Picture, View } from '../electricity/picture'
 
 /** What a stop starts with. Whatever it leaves out is off. */
 export interface Look {
@@ -57,10 +53,6 @@ const fullCurrent = steadyFlow(pushOf([1, 1])).current
 const REAL_DRIFT = driftSpeed(fullCurrent) / electronLife.speed * DARTING
 
 export type Lab = ReturnType<typeof createLab>
-/** What the scene has to draw. */
-export type Picture = Lab['picture']['value']
-/** What changes with every frame. */
-export type Live = Lab['live']
 
 /** Everything that can change while a visitor plays with the torch. The scene and the panels only read from it. */
 export function createLab() {
@@ -110,16 +102,12 @@ export function createLab() {
   const countFor = ref(1)
   const counted = ref(0)
 
-  /** Changes with every frame. The scene reads it while drawing, so it doesn't have to be reactive. */
-  const live = {
+  const live: Live & { socketTime: number, push: number } = {
     temperature: ROOM,
-    /** How far the torch's electrons have moved along the loop. */
     travelled: 0,
-    /** Seconds since the switch was closed, for the slowed down replay. Infinity when there is none. */
     pushTime: Infinity,
-    socketTime: 0,
-    /** Seconds since an end of the battery was tapped. */
     sinceTest: 0,
+    socketTime: 0,
     /** The push at this moment, where 1 is what two cells give. */
     push: 0,
   }
@@ -167,15 +155,18 @@ export function createLab() {
     live.temperature = warm(volts.value * swing, live.temperature, seconds / SOCKET_SLOWER)
   }
 
+  /** What the bulb's readings show. */
+  const readings = computed(() => ({ push: push.value, current: flow.value.current, temperature: temperature.value }))
+
   const isInside = computed(() => view.value === 'wire' || view.value === 'ride' || view.value === 'bulb')
 
-  const picture = computed(() => ({
+  const picture = computed<Picture>(() => ({
+    ...plainPicture,
     view: view.value,
     closed: closed.value,
-    isLoop: isLoop.value,
     cells: cells.value,
     gap: gap.value,
-    socket: socket.value,
+    supply: socket.value,
     seeThrough: seeThrough.value,
     meters: meters.value,
     arrows: arrows.value,
@@ -183,12 +174,13 @@ export function createLab() {
     crowd: crowd.value,
     electrons: electrons.value,
     followed: followedNow.value,
-    copperHeat: copperHeat.value,
+    metal: view.value === 'bulb' ? 'tungsten' : 'copper',
+    heat: view.value === 'bulb' ? null : copperHeat.value,
     countingPlace: counting.value ? countingPlace.value : null,
   }))
 
   const lab = {
-    picture,
+    picture, readings,
     exploring, view, closed, cells, gap, socket, seeThrough, meters, arrows, testedEnd,
     isLoop, push, volts, flow, crowd, electrons, copperHeat, followed: followedNow, realSpeed, isInside,
     copperCrowd, guess, counting, countingPlace, countFor, counted,
@@ -283,15 +275,8 @@ export function createLab() {
   return lab
 }
 
-/** An electron that is easy to see from the front. */
-function nearestToMiddle({ electrons, wireRadius }: Crowd) {
-  const away = electrons.map(({ x, y, z }) => Math.hypot(x, y, z - wireRadius / 2))
-  return away.indexOf(Math.min(...away))
-}
-
 /** Is the push still running round the loop? */
 export const isPushRunning = (seconds: number) => pushReached(seconds) < 1
-export const celsiusOf = (kelvin: number) => Math.round(toCelsius(kelvin))
 
 const labKey: InjectionKey<Lab> = Symbol('electric current lab')
 export const provideLab = (lab: Lab) => provide(labKey, lab)

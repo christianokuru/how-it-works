@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest'
-import { createCrowd, NEXT_ATOM, PUSH, shareHeadingForward, WIRE_RADIUS } from '../../app/sims/electric-current/crowd'
+import { createCrowd, NEXT_ATOM, PUSH, shareHeadingForward, WIRE_RADIUS } from '../../app/sims/electricity/crowd'
 import {
   brightnessOf, BULB, chargePassed, driftFromPush, driftSpeed, electronLife, electronsIn, FILAMENT, flowAt, glowColour,
   pushMeetsAfter, pushOf, pushReached, ROOM, shakeOf, socketPush, socketShift, steadyFlow, toCelsius, toKelvin, warm, WIRE,
-} from '../../app/sims/electric-current/engine'
+} from '../../app/sims/electricity/engine'
 
 // The lesson's text quotes these numbers.
 const twoCells = steadyFlow(pushOf([1, 1]))

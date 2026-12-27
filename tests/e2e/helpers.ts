@@ -50,3 +50,12 @@ export async function goThroughEveryStop(page: Page, stops: number) {
     if (stop < stops) await nextButton(page).click()
   }
 }
+
+/** Opens a lesson at one of its stops, as if the visitor had been there before. */
+export async function openLesson(page: Page, slug: string, steps: number, stop = 1) {
+  if (stop > 1) {
+    await page.addInitScript(progress => localStorage.setItem('progress', JSON.stringify(progress)), { [slug]: { step: stop, steps, finished: false } })
+  }
+  await page.goto(`/lessons/${slug}`)
+  await expect(page.getByText(`${stop} of ${steps}`, { exact: true })).toBeVisible({ timeout: 60_000 })
+}
