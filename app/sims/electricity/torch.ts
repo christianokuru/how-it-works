@@ -10,6 +10,7 @@ import {
   awayFromSwitch, BATTERY_AT, BULB_AT, CELL_LENGTH, ENDS, LAMP_AT, loopAt, METERS, PIECE_FROM, PIECE_TO, POSTS, shareAt, SWITCH_AT, TEST_FROM, TEST_TO, testEnd,
 } from './layout'
 import { colours, flat, forScreen, glowSprite, hotColour, smooth, solid } from './looks'
+import { createDryCell, createJars } from './jars'
 import type { End, Live, Picture } from './picture'
 import { createTestWire, leadAt } from './testWire'
 
@@ -102,6 +103,10 @@ export function createTorch(scene: Scene, glowPicture: CanvasTexture) {
   for (const [x, y, z] of ENDS) add(new CylinderGeometry(4.6, 4.6, 5, 24).rotateZ(Math.PI / 2), metal, [x, y - 1.5, z])
   const supply = add(new BoxGeometry(80, 24, 24), solid(colours.cell), BATTERY_AT)
 
+  const jars = createJars()
+  const dryCell = createDryCell()
+  group.add(jars.group, dryCell)
+
   // ---------- switch
   for (const post of POSTS) add(new CylinderGeometry(5, 5.6, 7, 28), metal, post)
   const lever = new Group()
@@ -159,7 +164,9 @@ export function createTorch(scene: Scene, glowPicture: CanvasTexture) {
     const at = loopAt(share)
     const inSwitch = share > shares.firstPost && share < shares.secondPost
     if (inSwitch) return { at: [at[0], SWITCH_AT[1] + 2.4, at[2]], shown: picture.closed }
-    const { test } = picture
+    const { test, jars: hasJars } = picture
+    // Electrons don't go through the liquid. Its ions carry the current there.
+    if (hasJars && (share < shares.minus || share > shares.plus)) return { at, shown: false }
     if (test?.between && at[2] === 0) {
       const clip = testEnd(test.between)
       if (at[0] > clip && at[0] < TEST_TO) return { at: leadAt(at[0], clip), shown: true }
@@ -217,16 +224,19 @@ export function createTorch(scene: Scene, glowPicture: CanvasTexture) {
 
     show(picture: Picture) {
       const { cells: ways, supply: hasSupply, test } = picture
+      const isOpen = picture.jars !== null || picture.view === 'cut'
+      jars.show(picture)
+      dryCell.visible = picture.view === 'cut'
       cells.forEach((cell, i) => {
-        cell.visible = !hasSupply && i < ways.length
+        cell.visible = !isOpen && !hasSupply && i < ways.length
         cell.rotation.y = ways[i] === -1 ? Math.PI : 0
       })
-      link.visible = !hasSupply && ways.length < 2
+      link.visible = !isOpen && !hasSupply && ways.length < 2
       supply.visible = hasSupply
       for (const wire of frontWires) wire.visible = !test
       for (const lead of testLeads) lead.visible = test !== null
       testWire.show(picture)
-      bulb.visible = !picture.meterForBulb
+      bulb.visible = !picture.meterForBulb && !picture.noBulb
       meterForBulb.visible = picture.meterForBulb
       piece.visible = !test && picture.gap === null
       plastic.visible = picture.gap === 'plastic'

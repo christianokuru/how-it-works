@@ -3,8 +3,9 @@ import type { Ref } from 'vue'
 import { clampDepth, depthAfterZoom } from '../core/depths'
 import type { View } from './picture'
 
+export interface Depth { name: string, view: View }
 /** From the whole torch down to one electron. */
-export const depths: readonly { name: string, view: View }[] = [
+export const wireDepths: readonly Depth[] = [
   { name: 'Circuit', view: 'torch' },
   { name: 'Wire', view: 'wire' },
   { name: 'Atoms', view: 'ride' },
@@ -13,7 +14,7 @@ export const depths: readonly { name: string, view: View }[] = [
 export type Explorer = ReturnType<typeof createExplorer>
 
 /** Free exploring: any depth. `prepare` puts everything in the visitor's hands. */
-export function createExplorer(view: Ref<View>, prepare: () => void) {
+export function createExplorer(view: Ref<View>, prepare: () => void, depths = wireDepths) {
   const depth = ref(0)
   const go = (next: number) => {
     depth.value = clampDepth(next, depths.length)
@@ -21,7 +22,7 @@ export function createExplorer(view: Ref<View>, prepare: () => void) {
   }
 
   return {
-    depth, go,
+    depth, go, depths,
     enter() {
       prepare()
       go(0)

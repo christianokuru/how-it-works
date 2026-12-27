@@ -10,7 +10,8 @@ export const physics: Subject = {
     { slug: 'electricity-and-magnetism', title: 'Electricity and magnetism', lessons: [
       { status: 'ready', slug: 'how-does-electricity-flow', title: 'How does electricity flow?', summary: 'Go inside a copper wire, follow one electron, and see why the bulb lights at once when the electrons only crawl.', access: 'free', sim: 'electric-current' },
       { status: 'ready', slug: 'how-does-resistance-slow-a-current', title: 'How does resistance slow a current?', summary: 'Go inside two wires, watch electrons bump into atoms, and see what makes a wire resist more or less.', access: 'free', sim: 'resistance' },
-      ...planned('How does a battery push electricity?', 'How does a magnet pull?', 'How does a motor spin?', 'How does a generator make electricity?', 'How does a transformer change voltage?'),
+      { status: 'ready', slug: 'how-does-a-battery-push-electricity', title: 'How does a battery push electricity?', summary: 'Open a cell, watch zinc atoms let go of their electrons, and see where volts come from.', access: 'free', sim: 'battery' },
+      ...planned('How does a magnet pull?', 'How does a motor spin?', 'How does a generator make electricity?', 'How does a transformer change voltage?'),
     ] },
     { slug: 'light-and-optics', title: 'Light and optics', lessons: planned(
       'How does a mirror make an image?', 'How does light bend?', 'How does a lens focus light?', 'How does a prism make a rainbow?', 'How does your eye see?',

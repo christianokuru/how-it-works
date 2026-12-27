@@ -3,7 +3,6 @@ import { createFrames } from '../core/frames'
 import type { Label } from '../core/labels'
 import type { Tour } from '../core/tour'
 import type { Crowd } from './crowd'
-import { depths } from './explore'
 import type { Explorer } from './explore'
 import type { Live, Picture } from './picture'
 import type { Tapped, TorchScene } from './scene'
@@ -68,7 +67,7 @@ onBeforeUnmount(() => frames?.stop())
     :tour="tour"
     :start-at="startAt"
     :exploring="exploring"
-    :depths="depths.map(({ name }) => name)"
+    :depths="explorer.depths.map(({ name }) => name)"
     :depth="explorer.depth.value"
     @reached="(step, steps) => emit('reached', step, steps)"
     @explore="explorer.enter()"

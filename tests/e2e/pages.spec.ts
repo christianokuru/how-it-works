@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test'
 import { collectProblems } from './helpers'
 
-const pages = ['/', '/subjects', '/subjects/physics', '/subjects/physics/light-and-optics', '/subjects/computer/artificial-intelligence', '/lessons/how-a-neural-network-works', '/lessons/how-does-electricity-flow', '/lessons/how-does-resistance-slow-a-current']
+const pages = ['/', '/subjects', '/subjects/physics', '/subjects/physics/light-and-optics', '/subjects/computer/artificial-intelligence', '/lessons/how-a-neural-network-works', '/lessons/how-does-electricity-flow', '/lessons/how-does-resistance-slow-a-current', '/lessons/how-does-a-battery-push-electricity']
 
 for (const path of pages) {
   test(`${path} opens cleanly`, async ({ page }) => {

@@ -84,13 +84,18 @@ app/
       engine.ts              the circuit: current, resistance, heat, light, drift, the socket. SI units. No DOM, no three.js, no Vue
       metals.ts              measured values of the metals
       crowd.ts               the moving electrons (Drude model), in picture units. The same rules as engine.ts
+      cell.ts                the chemistry of a cell: push, internal resistance, how long it lasts. The same rules as engine.ts
+      plates.ts              two plates and the ions between them, few enough to watch, in picture units. The same rules again
       picture.ts             what a lesson tells the scene to draw
       layout.ts              where the parts of the torch are, and the path of the loop
-      scene.ts               joins torch.ts (the torch on the table), testWire.ts (the wire being tested) and inside.ts (the inside of a wire)
+      scene.ts               joins torch.ts (the torch on the table), testWire.ts (the wire being tested), jars.ts (cells in glass, and a torch cell cut open),
+                             inside.ts (the inside of a wire) and liquid.ts (the plates and ions)
       looks.ts               the 3D colours and materials
+      explore.ts             free exploring, from the circuit down
       TorchLesson.vue        LessonTour with the 3D torch in it. A lesson's Sim.vue adds words and panels
     electric-current/        "How does electricity flow?". lab, stops, panels and so on, as in neural-network
     resistance/              "How does resistance slow a current?". The same, and heater.ts: a heater and its cable
+    battery/                 "How does a battery push electricity?". The same
 config/offline.ts            installing and offline use
 server/routes/               robots.txt, written while the site is built. No server runs
 public/share/                share pictures: site.jpg, and one per lesson named after its slug
@@ -189,6 +194,19 @@ For the resistance lesson (a test wire of 0.11 mm², at 20 °C):
 | Nichrome next to copper | about 65 times. The picture shows about 8 times, and says so |
 | Heater of 1,000 W at 230 V | 4.35 A, 52.9 Ω, 8.4 m of wire at about 860 °C |
 | Its cable | about 1.7 W |
+
+For the battery lesson (zinc and copper in glass, 10 cm by 10 cm, 4 cm apart, 3 cells):
+
+| Check | Expected |
+|---|---|
+| Push of zinc and copper, and of zinc and silver | 1.10 V, and 1.56 V |
+| Push with half, and with 99%, of the copper ions gone | 1.09 V, and 1.03 V |
+| Internal resistance of one cell | 0.95 Ω, with a typical value for how the liquid conducts |
+| Current through the bulb, and through a bare wire | 0.27 A, and 1.16 A |
+| Hours of light | about 100 |
+| Zinc used, and copper grown, in each cell | 32.7 g, and 31.8 g |
+
+The plates up close are never told the 1.10 V. They must find it by themselves, use one zinc atom and one copper ion for every two electrons, stop when ions can't cross the wall, and run backwards on a charger.
 
 ## 8. Quality
 

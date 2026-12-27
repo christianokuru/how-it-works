@@ -16,6 +16,19 @@ export const POSTS: readonly [Point, Point] = [[-70, 0, -50], [-70, 0, -22]]
 /** The piece of wire that can be cut out. */
 export const PIECE_FROM: Point = [-46, 0, 0]
 export const PIECE_TO: Point = [-26, 0, 0]
+/** The middle of the picture when we go into a cell's liquid. */
+export const LIQUID_AT: Point = [BATTERY_AT[0], 6, BATTERY_AT[2]]
+/** Glass cells stand in a row where the battery was. Their plates are this far from the middle of the glass. */
+const JAR_EVERY = 28
+export const JAR_PLATE = 8
+/** The top of the plates, above the glass. */
+export const JAR_TOP = 21
+/** The middles of a row of glass cells, from the − end. */
+export const jarsAt = (count: number) => Array.from({ length: count }, (_, i) => BATTERY_AT[0] + (i - (count - 1) / 2) * JAR_EVERY)
+
+/** A torch cell from the middle out: how far each layer reaches. */
+export const DRY_LAYERS = { rod: 2.4, mix: 9, paste: 10, can: 11 } as const
+
 /** The wire being tested lies along the front. All of it is two metres long. */
 export const TEST_FROM = -50
 export const TEST_TO = 50
