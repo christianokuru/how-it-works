@@ -1,6 +1,6 @@
 # How it works
 
-Learn how deep learning really works by going inside a real neural network, step by step.
+A platform where people learn a topic by going inside it and seeing how it really works, step by step. Physics, chemistry, biology and computer.
 
 The plan and the rules are in [CLAUDE.md](CLAUDE.md). The build phases are in [PROMPTS.md](PROMPTS.md).
 
@@ -23,6 +23,7 @@ pnpm generate    # build the static site into .output/public
 - [x] Phase 3: The first lesson
 - [x] Phase 4: The home page
 - [x] Phase 5: Launch
+- [x] Subjects: a home page about the platform, then subject, main topic and subtopic
 
 ## Launch on Vercel
 

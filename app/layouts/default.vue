@@ -15,11 +15,11 @@ const { site } = useAppConfig()
           class="py-3 font-semibold text-highlighted"
         >{{ site.name }}</NuxtLink>
         <UButton
-          to="/lessons"
+          to="/subjects"
           color="neutral"
           variant="outline"
         >
-          All lessons
+          Subjects
         </UButton>
       </UContainer>
     </header>
@@ -32,19 +32,6 @@ const { site } = useAppConfig()
     <footer class="border-t border-default py-8 text-sm text-muted">
       <UContainer>
         <p>Free during early access.</p>
-        <p class="mt-2">
-          Handwriting:
-          <a
-            href="https://archive.ics.uci.edu/dataset/80/optical+recognition+of+handwritten+digits"
-            class="underline underline-offset-2 hover:text-default"
-          >UCI Optical Recognition of Handwritten Digits</a>,
-          by E. Alpaydin and C. Kaynak,
-          <a
-            href="https://creativecommons.org/licenses/by/4.0/"
-            class="underline underline-offset-2 hover:text-default"
-          >CC BY 4.0</a>.
-          We use 1,250 of the drawings.
-        </p>
       </UContainer>
     </footer>
   </div>

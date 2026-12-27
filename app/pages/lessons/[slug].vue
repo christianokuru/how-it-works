@@ -1,21 +1,23 @@
 <script setup lang="ts">
-import { findLesson } from '#shared/lessons'
+import { findLesson, pathOf } from '#shared/subjects'
 import type { WrittenLesson } from '#shared/types'
 
 definePageMeta({ layout: 'lesson' })
 
 const route = useRoute()
-const lesson = findLesson(String(route.params.slug))
+const found = findLesson(String(route.params.slug))
 const { canOpen } = useAccess()
 
-if (!lesson?.sim || lesson.status === 'soon' || !canOpen(lesson)) {
+if (!found || !canOpen(found.lesson)) {
   throw createError({ statusCode: 404, statusMessage: 'Lesson not found', fatal: true })
 }
+const { subject, topic, lesson } = found
+const wayBack = [pathOf.subject(subject), pathOf.topic(subject, topic)]
 
 usePageMeta({
   title: lesson.title,
   description: lesson.summary,
-  image: `/share/${lesson.slug}.jpg`,
+  image: { path: `/share/${lesson.slug}.jpg`, alt: lesson.title },
   about: {
     '@type': 'LearningResource',
     'name': lesson.title,
@@ -52,7 +54,7 @@ const { data: written } = await useAsyncData(`written-${lesson.slug}`, async () 
 </script>
 
 <template>
-  <div v-if="lesson">
+  <div>
     <h1 class="sr-only">
       {{ lesson.title }}
     </h1>
@@ -61,8 +63,8 @@ const { data: written } = await useAsyncData(`written-${lesson.slug}`, async () 
         <Sim
           :title="lesson.title"
           :start-at="startAt"
-          @opened="keepForOffline"
-          @reached="(step: number, steps: number) => save(lesson!.slug, step, steps)"
+          @opened="keepForOffline(wayBack)"
+          @reached="(step: number, steps: number) => save(lesson.slug, step, steps)"
         />
         <template #fallback>
           <LessonOpening

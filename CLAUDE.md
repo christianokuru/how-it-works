@@ -4,9 +4,15 @@ Read this whole file before doing anything. It is the plan and the rulebook.
 
 ## 1. What we are building
 
-A website that teaches deep learning by letting people go **inside** it and see it happen, step by step.
+A platform where people learn a topic by going **inside** it and seeing it happen, step by step.
 
-- Promise: "You were taught the theory. Now go inside and see it happen."
+Why it exists: many of us were given the theory in school and never shown how the thing really works, so simple topics felt hard. Here, people experience a topic first-hand.
+
+People move like this: **subject → main topic → subtopic**. A subtopic is one lesson, and it always asks a question. For example: Physics → Light and optics → How does light bend?
+
+The subjects are physics, chemistry, biology and computer. The topics follow what WAEC and JAMB cover, but we never claim to be connected to them. Deep learning lives in Computer → Artificial intelligence.
+
+- Promise: "School told you how it works. Here, you go inside and see it."
 - Audience: complete beginners, mostly on phones, often on slow and expensive data.
 - The simulation IS the lesson. Text only guides people through it.
 - Everything is free for now. A paywall comes later. Do not build it yet.
@@ -22,8 +28,8 @@ The first lesson is finished. It is in `prototype/index.html`. Open it in a brow
 4. One idea per stop. If a stop is crowded, split it.
 5. Short sentences, simple words, but never vague. Say what happens AND why.
 6. The reason goes behind the "Why?" button. It must answer a real question a beginner would ask.
-7. Every number shown must come from a network that is really running. Never fake a number or an animation.
-8. Say it honestly when the network is wrong or limited.
+7. Every number shown must come from something that is really being calculated, such as a running network or a law of physics. Never fake a number or an animation.
+8. Say it honestly when a model is wrong, simplified or limited. Chemistry and biology lessons must say what was simplified.
 9. Do not reword lesson text while porting it. Copy it exactly.
 
 ## 3. Stack
@@ -48,12 +54,14 @@ app/
   components/
     lesson/                  LessonPlayer, LessonText, LessonButton, LessonProgress, LessonTapTip, LessonMoreBelow, LessonWritten
     lesson/panels/           shared pieces for panels (bars, columns, sums, grids, timeline)
-    home/                    HomeDemo: draw a digit, a network reads it
+    subject/                 SubjectHeader, SubjectCards, SubjectTopics, SubjectTryOpen
   composables/               useProgress, useAccess, useReducedMotion, useMoreBelow, usePageMeta, useOffline
   layouts/                   default, lesson (full screen)
   pages/
     index.vue
-    lessons/index.vue
+    subjects/index.vue                 all subjects, as cards
+    subjects/[subject]/index.vue       main topics
+    subjects/[subject]/[topic].vue     subtopics, and the topic's demo if it has one
     lessons/[slug].vue       finds the lesson's sim and written text by folder name
   sims/
     core/                    stage (renderer and frame loop), camera, gestures, labels, text helpers
@@ -67,15 +75,16 @@ app/
       tour.ts, explore.ts    where the visitor is
       panels/                what each stop shows under its text
       written.ts             the lesson as text, made while the site is built
-      training.ts            trains one network per visit, shared by the home page and the lesson
-      reader.ts              reads one drawing, without 3D, for the home page
+      training.ts            trains one network per visit, shared by the demo and the lesson
+      reader.ts              reads one drawing, without 3D, for the demo
+      Demo.vue               something to try on the topic's page: draw a digit, a network reads it
       Sim.vue                joins everything. Takes `startAt`, tells the page `opened` and `reached`
 config/offline.ts            installing and offline use
 server/routes/               robots.txt, written while the site is built. No server runs
 public/share/                share pictures: site.jpg, and one per lesson named after its slug
 shared/
   site.ts                    site name, promise and description
-  lessons.ts                 the list of lessons, their access level and the folder of their sim
+  subjects/                  one file per subject: its topics, and the lessons in them. index.ts finds things in them
   types.ts
 tests/
   unit/
@@ -86,7 +95,7 @@ prototype/                   reference only. Never import from it
 
 Dependencies point one way: `Sim.vue` uses `stops`, `scene` and `engine`. `scene` never imports `stops`. `engine` imports nothing but its data.
 
-A new lesson must only need a new folder in `sims/`, one line in `shared/lessons.ts` and a share picture.
+A new lesson must only need a new folder in `sims/`, one entry in its subject's file in `shared/subjects/` and a share picture. A new subject only needs a new file there.
 
 ## 5. Design tokens
 
@@ -143,7 +152,7 @@ Also check that `blame()` agrees with small manual changes to weights.
 
 - Mobile first. Check every change at 360x654, 390x844 and 1280x800. No sideways scrolling.
 - Lesson text must be in the prerendered HTML, so search engines and screen readers can read it. Put the full written lesson below the sim.
-- The home page must not download three.js until the visitor starts the demo.
+- The home page is about the platform, not about one subject. No page outside a lesson may download three.js.
 - Lighthouse on mobile: home page 90 or more for performance, 95 or more for accessibility and SEO.
 - Small, readable functions. No copied code. Comments explain why, not what.
 - TypeScript, lint and tests must pass before a phase is called done.
@@ -158,7 +167,7 @@ Also check that `blame()` agrees with small manual changes to weights.
 
 ## 10. Ready for the paywall, without building it
 
-- Every lesson in `shared/lessons.ts` has `access: 'free' | 'pro'`. All are `'free'` today.
+- Every ready lesson in `shared/subjects/` has `access: 'free' | 'pro'`. All are `'free'` today.
 - Only `useAccess()` decides if a lesson can be opened. Today it always says yes.
 - Say "Free during early access" on the site from day one.
 - Later: Better Auth, Neon through Hyperdrive with `pg`, Paystack and Cloudflare Workers. Access will then be decided on the server. Do not add any of this now.

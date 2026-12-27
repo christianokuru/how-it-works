@@ -98,9 +98,9 @@ test.describe('the whole journey', () => {
   test('can be left and opened again', async ({ page }) => {
     const problems = collectProblems(page)
     await openLesson(page)
-    await page.getByRole('link', { name: 'All lessons' }).click()
-    await expect(page).toHaveURL('/lessons')
-    await expect(page.locator('canvas')).toHaveCount(0)
+    await page.getByRole('link', { name: 'Back to Artificial intelligence' }).click()
+    await expect(page).toHaveURL('/subjects/computer/artificial-intelligence')
+    await expect(page.locator('canvas')).toHaveCount(1)
     await page.goBack()
     await expect(page.getByText(`1 of ${STOPS}`)).toBeVisible({ timeout: 90_000 })
     await expect(page.getByRole('heading', { name: 'The whole lesson, written out' })).toBeAttached()

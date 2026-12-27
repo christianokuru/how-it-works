@@ -1,66 +1,68 @@
 <script setup lang="ts">
-import { lessons } from '#shared/lessons'
-
 const { site } = useAppConfig()
-const firstLesson = `/lessons/${lessons[0]!.slug}`
 
 usePageMeta({
-  title: 'See how a neural network works, from the inside',
+  title: 'Go inside a topic and see how it works',
   description: site.description,
   about: { '@type': 'WebSite', 'name': site.name, 'description': site.description },
 })
+
+/** What school often felt like, next to what happens here. */
+const differences = [
+  { school: 'You read that it happens.', here: 'You watch it happen, one step at a time.' },
+  { school: 'You memorise the numbers.', here: 'You change the numbers and see what moves.' },
+  { school: 'You’re told to just accept it.', here: 'You tap “Why?” and get a real answer.' },
+]
 </script>
 
 <template>
   <div>
-    <UContainer class="grid max-w-6xl items-center gap-x-16 gap-y-4 pt-5 pb-14 md:grid-cols-[minmax(0,1fr)_380px] md:py-16">
+    <UContainer class="grid max-w-6xl items-center gap-x-16 gap-y-14 pt-12 pb-16 md:grid-cols-2 md:py-24">
       <div>
-        <h1 class="text-[28px] leading-[1.1] font-semibold text-balance text-highlighted sm:text-4xl md:text-5xl">
-          Draw a digit. Can a neural network read it?
+        <h1 class="text-[34px] leading-[1.08] font-semibold text-balance text-highlighted sm:text-5xl">
+          {{ site.promise }}
         </h1>
-        <p class="mt-2 max-w-prose text-toned md:mt-4 md:text-lg">
-          When you start drawing, a real one starts learning on your device.
+        <p class="mt-4 max-w-prose text-lg text-toned">
+          Many of us learned the theory and never saw the real thing happen. That made simple topics feel hard. So we built a place where you can step inside a topic and try it yourself.
         </p>
+        <div class="mt-7 grid gap-3 sm:flex sm:items-center sm:gap-5">
+          <UButton
+            to="/subjects"
+            size="xl"
+          >
+            Choose a subject
+          </UButton>
+          <p class="text-center text-muted sm:text-left">
+            Free during early access
+          </p>
+        </div>
       </div>
-      <div class="mx-auto w-full max-w-[380px]">
-        <HomeDemo :lesson-path="firstLesson" />
-        <p class="mt-3 text-sm text-muted">
-          It all runs on your own device. Your drawing is never sent anywhere.
-        </p>
-      </div>
-    </UContainer>
 
-    <UContainer
-      as="section"
-      class="border-t border-default py-14"
-    >
-      <h2 class="max-w-2xl text-3xl leading-tight font-semibold text-balance text-highlighted">
-        {{ site.promise }}
-      </h2>
-      <p class="mt-4 max-w-prose text-toned">
-        You follow the numbers through a real network, change them, and see what happens. No maths or coding needed.
-      </p>
-      <div class="mt-6 flex flex-wrap items-center gap-x-5 gap-y-3">
-        <UButton
-          :to="firstLesson"
-          size="xl"
+      <section aria-labelledby="difference">
+        <h2
+          id="difference"
+          class="text-2xl font-semibold text-highlighted"
         >
-          Start the first lesson
-        </UButton>
-        <p class="text-muted">
-          Free during early access
+          What’s different here
+        </h2>
+        <ul class="mt-5 divide-y divide-default border-y border-default">
+          <li
+            v-for="{ school, here } in differences"
+            :key="here"
+            class="py-4"
+          >
+            <p class="text-muted">
+              In school: {{ school }}
+            </p>
+            <p class="mt-1 text-lg leading-snug font-semibold text-primary">
+              Here: {{ here }}
+            </p>
+          </li>
+        </ul>
+        <p class="mt-5 text-muted">
+          Lessons run on your own device. Once you’ve opened one, it works again without data.
         </p>
-      </div>
-    </UContainer>
-
-    <UContainer
-      as="section"
-      class="pb-16"
-    >
-      <h2 class="mb-5 text-2xl font-semibold text-highlighted">
-        What you’ll go inside
-      </h2>
-      <LessonList :lessons="lessons" />
+      </section>
     </UContainer>
   </div>
 </template>

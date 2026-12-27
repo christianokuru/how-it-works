@@ -18,9 +18,9 @@ useSeoMeta({ title: () => missing.value ? 'Page not found' : 'Something went wro
       </p>
       <UButton
         class="mx-auto"
-        @click="clearError({ redirect: '/lessons' })"
+        @click="clearError({ redirect: '/subjects' })"
       >
-        See all lessons
+        See all subjects
       </UButton>
     </main>
   </UApp>

@@ -1,5 +1,6 @@
 import { offline } from './config/offline'
 import { site } from './shared/site'
+import { subjects } from './shared/subjects'
 
 /** Vercel tells the build which address the site will have. Another host can set NUXT_SITE_URL. */
 const vercelHost = process.env.VERCEL_PROJECT_PRODUCTION_URL
@@ -26,10 +27,10 @@ export default defineNuxtConfig({
   // Every page is a static file. Moving to another host only means copying files.
   routeRules: { '/**': { prerender: true, headers: { 'Permissions-Policy': 'camera=(), microphone=(), geolocation=(), display-capture=()' } } },
   compatibilityDate: '2026-12-27',
-  nitro: { prerender: { crawlLinks: true, routes: ['/', '/lessons', '/robots.txt', '/sitemap.xml'], failOnError: true } },
+  nitro: { prerender: { crawlLinks: true, routes: ['/', '/subjects', '/robots.txt', '/sitemap.xml'], failOnError: true } },
   typescript: { strict: true },
   eslint: { config: { stylistic: true } },
-  icon: { clientBundle: { scan: true }, provider: 'none' },
+  icon: { clientBundle: { scan: true, icons: subjects.map(({ icon }) => icon.replace('i-lucide-', 'lucide:')) }, provider: 'none' },
   pwa: offline,
   // Everything the site loads comes from the site itself. Nuxt adds a hash for each inline script.
   security: {

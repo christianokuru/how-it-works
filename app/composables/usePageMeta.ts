@@ -2,13 +2,15 @@ interface PageMeta {
   title: string
   description: string
   /** The picture shown when someone shares the page. */
-  image?: string
+  image?: { path: string, alt: string }
   /** Tells search engines what the page is, in schema.org words. */
   about?: Record<string, unknown>
 }
 
+const SITE_IMAGE = { path: '/share/site.jpg', alt: 'Go inside physics, chemistry, biology and computer topics' }
+
 /** Everything search engines and chat apps need to show a page well. */
-export function usePageMeta({ title, description, image = '/share/site.jpg', about }: PageMeta) {
+export function usePageMeta({ title, description, image = SITE_IMAGE, about }: PageMeta) {
   const { siteUrl } = useRuntimeConfig().public
   const path = useRoute().path.replace(/\/$/, '')
   const url = `${siteUrl}${path}`
@@ -20,10 +22,10 @@ export function usePageMeta({ title, description, image = '/share/site.jpg', abo
     ogDescription: description,
     ogUrl: url,
     ogType: 'website',
-    ogImage: `${siteUrl}${image}`,
+    ogImage: `${siteUrl}${image.path}`,
     ogImageWidth: 1200,
     ogImageHeight: 630,
-    ogImageAlt: 'A glowing neural network reading a handwritten 3',
+    ogImageAlt: image.alt,
     twitterCard: 'summary_large_image',
   })
   useHead({

@@ -22,8 +22,10 @@ test.describe('without a connection', () => {
     await button(page, 'Start again').click()
     await expect(page.getByText('1 of 23')).toBeVisible()
 
-    await page.goto('/lessons')
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText('All lessons')
+    for (const [path, title] of [['/subjects', 'Subjects'], ['/subjects/computer', 'Computer'], ['/subjects/computer/artificial-intelligence', 'Artificial intelligence']] as const) {
+      await page.goto(path)
+      await expect(page.getByRole('heading', { level: 1 })).toHaveText(title)
+    }
     await page.goto('/')
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
 
@@ -35,7 +37,7 @@ test.describe('without a connection', () => {
 test('the lesson list remembers how far you got', async ({ page }) => {
   const problems = collectProblems(page)
   await page.addInitScript(() => localStorage.setItem('progress', JSON.stringify({ 'how-a-neural-network-works': { step: 9, steps: 23, finished: false } })))
-  await page.goto('/lessons')
+  await page.goto('/subjects/computer/artificial-intelligence')
   await expect(page.getByText('Continue, 9 of 23')).toBeVisible()
   expect(problems).toEqual([])
 })

@@ -1,13 +1,11 @@
 import { expect, test } from '@playwright/test'
+import { collectProblems } from './helpers'
 
-const pages = ['/', '/lessons', '/lessons/how-a-neural-network-works']
+const pages = ['/', '/subjects', '/subjects/physics', '/subjects/physics/light-and-optics', '/subjects/computer/artificial-intelligence', '/lessons/how-a-neural-network-works']
 
 for (const path of pages) {
   test(`${path} opens cleanly`, async ({ page }) => {
-    const problems: string[] = []
-    page.on('console', message => message.type() === 'error' && problems.push(message.text()))
-    page.on('pageerror', error => problems.push(error.message))
-
+    const problems = collectProblems(page)
     const response = await page.goto(path, { waitUntil: 'networkidle' })
     expect(response?.status()).toBe(200)
     await expect(page.locator('h1')).toHaveCount(1)
@@ -16,22 +14,28 @@ for (const path of pages) {
   })
 }
 
-test('the home page leads to the first lesson', async ({ page }) => {
+test('leads from the home page to a lesson: subject, topic, subtopic', async ({ page }) => {
   await page.goto('/', { waitUntil: 'networkidle' })
-  await page.getByRole('link', { name: 'Start the first lesson' }).click()
+  await page.getByRole('link', { name: 'Choose a subject' }).click()
+  await page.getByRole('link', { name: 'Computer' }).click()
+  await page.getByRole('link', { name: 'Artificial intelligence' }).click()
+  await page.getByRole('link', { name: 'How does a neural network work?' }).click()
   await expect(page).toHaveURL('/lessons/how-a-neural-network-works')
   await expect(page.locator('h1')).toHaveText('How does a neural network work?')
 })
 
-test('planned lessons cannot be opened', async ({ page }) => {
-  await page.goto('/lessons', { waitUntil: 'networkidle' })
-  await expect(page.getByRole('link', { name: 'How does attention work?' })).toHaveCount(0)
+test('a topic with nothing ready says so, and offers a lesson that is open', async ({ page }) => {
+  await page.goto('/subjects/physics/light-and-optics', { waitUntil: 'networkidle' })
+  await expect(page.getByRole('heading', { name: 'How does light bend?' })).toBeVisible()
+  await expect(page.getByRole('link', { name: 'How does light bend?' })).toHaveCount(0)
+  await page.getByRole('link', { name: 'How does a neural network work?' }).click()
+  await expect(page).toHaveURL('/lessons/how-a-neural-network-works')
 })
 
 test('main buttons are big enough to tap', async ({ page }) => {
   await page.goto('/', { waitUntil: 'networkidle' })
-  for (const name of ['All lessons', 'Start the first lesson']) {
-    const box = await page.getByRole('link', { name }).boundingBox()
+  for (const name of ['Subjects', 'Choose a subject']) {
+    const box = await page.getByRole('link', { name, exact: true }).boundingBox()
     expect(box?.height).toBeGreaterThanOrEqual(44)
   }
 })

@@ -22,6 +22,8 @@ Done when: a Playwright test goes through all 23 stops at 360x654 with no errors
 
 ## Phase 4: The home page
 
+Done, then changed: the home page is now about the platform, and the drawing demo moved to Computer → Artificial intelligence. CLAUDE.md is right where the two disagree.
+
 Do Phase 4 only: build the home page. The first screen is the demo, not a slogan: the visitor draws a digit, a network trained in their browser reads it, and then the page asks "Want to see how it knew?" with a button into the lesson. Below it: a line saying it runs on their own device, the promise from CLAUDE.md, the list of lessons with the coming ones marked "Coming soon", and "Free during early access". Load three.js only if it is needed. Plan first, then wait for my yes.
 
 Done when: a new visitor can draw, get an answer and enter the lesson on a phone without instructions.

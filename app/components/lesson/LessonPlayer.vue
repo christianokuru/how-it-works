@@ -1,6 +1,11 @@
 <script setup lang="ts">
+import { findLesson, pathOf } from '#shared/subjects'
+
 /** The frame around a sim: the picture on top, the words below it, or beside it on a wide screen. */
 defineProps<{ title: string }>()
+
+// Read once: while the visitor is leaving, the address already belongs to the next page.
+const { subject, topic } = findLesson(String(useRoute().params.slug))!
 
 const words = useTemplateRef('words')
 const { hasMore, showMore, toTop } = useMoreBelow(words)
@@ -13,11 +18,11 @@ defineExpose({ toTop })
   >
     <header class="flex items-center gap-2 px-4 pt-2 pb-1.5 md:col-span-2 md:px-5 md:py-3.5">
       <UButton
-        to="/lessons"
+        :to="pathOf.topic(subject, topic)"
         icon="i-lucide-arrow-left"
         color="neutral"
         variant="ghost"
-        aria-label="All lessons"
+        :aria-label="`Back to ${topic.title}`"
         class="-ml-3 size-11"
       />
       <p class="min-w-0 flex-1 text-lg leading-tight font-semibold text-highlighted md:text-2xl">
