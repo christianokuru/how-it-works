@@ -20,6 +20,6 @@ pnpm generate    # build the static site into .output/public
 
 - [x] Phase 1: Foundation
 - [x] Phase 2: The engine
-- [ ] Phase 3: The first lesson
+- [x] Phase 3: The first lesson
 - [ ] Phase 4: The home page
 - [ ] Phase 5: Launch
