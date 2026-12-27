@@ -2,7 +2,11 @@
 import { findLesson, pathOf } from '#shared/subjects'
 
 /** The frame around a sim: the picture on top, the words below it, or beside it on a wide screen. */
-defineProps<{ title: string }>()
+defineProps<{
+  title: string
+  /** Gives the words more room on tall phones, for a picture that is wider than it is tall. */
+  roomy?: boolean
+}>()
 
 // Read once: while the visitor is leaving, the address already belongs to the next page.
 const { subject, topic } = findLesson(String(useRoute().params.slug))!
@@ -15,6 +19,7 @@ defineExpose({ toTop })
 <template>
   <section
     class="grid h-dvh grid-cols-[minmax(0,1fr)] grid-rows-[auto_minmax(0,1fr)_372px] max-md:[@media(max-height:640px)]:grid-rows-[auto_minmax(0,1fr)_350px] md:grid-cols-[minmax(0,1fr)_380px] md:grid-rows-[auto_minmax(0,1fr)]"
+    :class="{ 'max-md:[@media(min-height:740px)]:grid-rows-[auto_minmax(0,1fr)_450px]': roomy }"
   >
     <header class="flex items-center gap-2 px-4 pt-2 pb-1.5 md:col-span-2 md:px-5 md:py-3.5">
       <UButton

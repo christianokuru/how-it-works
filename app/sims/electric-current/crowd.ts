@@ -9,6 +9,7 @@
 
 /** Everything here is in picture units: 1 is half a side of copper's crystal cube. */
 export const NEXT_ATOM = Math.SQRT2
+/** Of the piece of copper. The bulb's wire gets a thinner one. */
 export const WIRE_RADIUS = 2.75
 /** The piece repeats along the wire, so an electron that leaves on one side comes back on the other. */
 export const PIECE = 24
@@ -17,7 +18,7 @@ export const ELECTRON_RADIUS = 0.11
 
 const TOUCH = ATOM_RADIUS + ELECTRON_RADIUS
 /** How fast an electron leaves a bump. */
-const DARTING = 3
+export const DARTING = 3
 /** How much a push of 1 speeds an electron up, each second. */
 export const PUSH = 1.35
 /** Short enough that no electron jumps through an atom. */
@@ -47,7 +48,6 @@ export type Crowd = ReturnType<typeof createCrowd>
 
 /** Copper's crystal: atoms at every whole place where the three numbers add up to an even one. */
 const isPlace = (i: number, j: number, k: number) => (i + j + k) % 2 === 0
-const isInWire = (y: number, z: number) => Math.hypot(y, z) < WIRE_RADIUS - ATOM_RADIUS
 /** The piece repeats, so places one piece apart are the same place. */
 const placeKey = (i: number, j: number, k: number) => `${((i % PIECE) + PIECE) % PIECE},${j},${k}`
 
@@ -62,19 +62,19 @@ function nearestPlace(x: number, y: number, z: number): [number, number, number]
   return place
 }
 
-function layAtoms() {
-  const reach = Math.ceil(WIRE_RADIUS)
+function layAtoms(wireRadius: number) {
+  const reach = Math.ceil(wireRadius)
   const atoms: Atom[] = []
   for (let x = 0; x < PIECE; x++)
     for (let y = -reach; y <= reach; y++)
       for (let z = -reach; z <= reach; z++)
-        if (isPlace(x, y, z) && isInWire(y, z)) atoms.push({ x, y, z, heat: 0 })
+        if (isPlace(x, y, z) && Math.hypot(y, z) < wireRadius - ATOM_RADIUS) atoms.push({ x, y, z, heat: 0 })
   return atoms
 }
 
 /** `random` gives numbers from 0 to 1. A seeded one makes the same crowd every time. */
-export function createCrowd(random: () => number = Math.random) {
-  const atoms = layAtoms()
+export function createCrowd(random: () => number = Math.random, wireRadius = WIRE_RADIUS) {
+  const atoms = layAtoms(wireRadius)
   const atomAt = new Map(atoms.map(atom => [placeKey(atom.x, atom.y, atom.z), atom]))
   /** The atom an electron at this place touches, if any. */
   const touching = (x: number, y: number, z: number) => {
@@ -88,7 +88,7 @@ export function createCrowd(random: () => number = Math.random) {
 
   const createElectron = (): Electron => {
     const x = random() * PIECE
-    const radius = (WIRE_RADIUS - ELECTRON_RADIUS) * Math.sqrt(random())
+    const radius = (wireRadius - ELECTRON_RADIUS) * Math.sqrt(random())
     const angle = random() * 2 * Math.PI
     const [y, z] = [radius * Math.cos(angle), radius * Math.sin(angle)]
     if (touching(x, y, z)) return createElectron()
@@ -104,7 +104,7 @@ export function createCrowd(random: () => number = Math.random) {
   let drift = 0
 
   function bounceOffWall(electron: Electron) {
-    const limit = WIRE_RADIUS - ELECTRON_RADIUS
+    const limit = wireRadius - ELECTRON_RADIUS
     const radius = Math.hypot(electron.y, electron.z)
     if (radius <= limit) return
     const [ny, nz] = [electron.y / radius, electron.z / radius]
@@ -157,6 +157,7 @@ export function createCrowd(random: () => number = Math.random) {
   return {
     atoms,
     electrons,
+    wireRadius,
     /** How far the whole crowd has moved along the wire, on average. */
     get shift() { return shift },
     /** How fast it moved during the last `move`. */

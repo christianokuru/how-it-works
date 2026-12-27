@@ -2,7 +2,7 @@
 import type { Tour } from '~/sims/core/tour'
 
 /** Takes a visitor through a lesson: its stops, their "Why?" and the way in and out of Explore. The sim brings the picture and the panels. */
-const { title, tour, ready = true, startAt = 1, exploring, depths, depth } = defineProps<{
+const { title, tour, ready = true, startAt = 1, exploring, depths, depth, roomy = false } = defineProps<{
   title: string
   tour: Tour
   /** The sim has everything it needs, so the lesson can start. */
@@ -13,6 +13,8 @@ const { title, tour, ready = true, startAt = 1, exploring, depths, depth } = def
   /** The levels to explore, from the whole down to its smallest part. */
   depths: readonly string[]
   depth: number
+  /** Gives the words more room on tall phones. */
+  roomy?: boolean
 }>()
 const emit = defineEmits<{ opened: [], reached: [step: number, steps: number], explore: [], go: [depth: number] }>()
 defineSlots<{
@@ -43,6 +45,8 @@ const explore = () => {
   emit('explore')
   player.value?.toTop()
 }
+defineExpose({ visit })
+
 /** Back to the stop they left. After the last one, the tour starts again. */
 const backToTour = () => visit(tour.isLast.value ? 0 : tour.index.value)
 
@@ -57,6 +61,7 @@ onMounted(() => watch(() => ready, (now) => {
 <template>
   <LessonPlayer
     ref="player"
+    :roomy="roomy"
     :title="ready && !exploring ? tour.part.value : title"
   >
     <template #action>

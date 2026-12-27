@@ -64,7 +64,7 @@ app/
     subjects/[subject]/[topic].vue     subtopics, and the topic's demo if it has one
     lessons/[slug].vue       finds the lesson's sim and written text by folder name
   sims/
-    core/                    shared by every sim: stage (renderer and frame loop), camera, view (screen and taps), gestures, labels,
+    core/                    shared by every sim: stage (the renderer), frames (the frame loop), camera, view (screen and taps), gestures, labels,
                              depths (zoom levels), tour (where the visitor is), written (the lesson as text), text helpers
     neural-network/
       engine.ts              the maths. No DOM, no three.js, no Vue
@@ -80,9 +80,12 @@ app/
       reader.ts              reads one drawing, without 3D, for the demo
       Demo.vue               something to try on the topic's page: draw a digit, a network reads it
       Sim.vue                joins everything, inside LessonTour. Takes `startAt`, tells the page `opened` and `reached`
-    electric-current/        being built. "How does electricity flow?"
+    electric-current/        "How does electricity flow?". Same file names as above, and:
       engine.ts              the circuit: current, heat, light, drift, the socket. SI units. No DOM, no three.js, no Vue
       crowd.ts               the moving electrons (Drude model), in picture units. The same rules as engine.ts
+      layout.ts              where the parts of the torch are, and the path of the loop
+      scene.ts               joins torch.ts (the torch on the table) and inside.ts (the inside of a wire)
+      looks.ts               the 3D colours and materials
 config/offline.ts            installing and offline use
 server/routes/               robots.txt, written while the site is built. No server runs
 public/share/                share pictures: site.jpg, and one per lesson named after its slug
@@ -165,6 +168,7 @@ For the electricity lesson (3 V, 0.30 A bulb, 1 m of 1 mm² copper):
 | Atoms passed between bumps | about 150 |
 | The push meets itself after | 2.5 ns |
 | Swing on the socket's AC, end to end | 0.0002 mm |
+| Room in the copper, next to the bulb's wire | about 1,100 times more |
 | One cell turned round, and both | 0 A, and 0.30 A the other way |
 
 Also check that the drift from the current agrees with the drift from the push on one electron. In the moving crowd, the heat the atoms gain must equal the work the push does.

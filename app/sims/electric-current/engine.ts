@@ -46,6 +46,9 @@ const TUNGSTEN = {
   heatCapacity: (temperature: number) => 132 + 0.02 * (temperature - ROOM),
   /** Its resistance grows with temperature to this power. */
   resistancePower: 1.2,
+  spacing: 2.741e-10,
+  atomMass: 3.0527e-25,
+  debyeTemperature: 310,
 }
 
 // ---------- the torch we chose
@@ -54,6 +57,9 @@ export const CELL_VOLTS = 1.5
 export const WIRE = { length: 1, area: 1e-6 } as const
 /** What the bulb was made for. */
 export const BULB = { volts: 3, amperes: 0.30, temperature: 2500 } as const
+
+/** Copper atoms side by side in one millimetre. */
+export const ATOMS_PER_MILLIMETRE = 1e-3 / COPPER.spacing
 
 const wireResistance = COPPER.resistivity * WIRE.length / WIRE.area
 
@@ -181,8 +187,8 @@ export const socketShift = (current: number, seconds: number) =>
 // ---------- heat and light
 
 /** How far an atom shakes from its place, as a share of the distance to its neighbour (Debye model). */
-export function shakeOf(temperature: number) {
-  const { atomMass, debyeTemperature, spacing } = COPPER
+export function shakeOf(temperature: number, metal: 'copper' | 'tungsten' = 'copper') {
+  const { atomMass, debyeTemperature, spacing } = metal === 'copper' ? COPPER : TUNGSTEN
   const reduced = PLANCK / (2 * Math.PI)
   return Math.sqrt(9 * reduced ** 2 * temperature / (atomMass * BOLTZMANN * debyeTemperature ** 2)) / spacing
 }

@@ -218,7 +218,6 @@ export function createScene(host: HTMLElement, options: SceneOptions) {
     dispose() {
       stopListening()
       labels.dispose()
-      meshes.dispose()
       stage.dispose()
     },
   }

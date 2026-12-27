@@ -124,13 +124,5 @@ export function createMeshes(scene: Scene, uniforms: Record<string, IUniform>) {
 
   return {
     wireLook, wireCorrection, neuronLook, neuronKind, pixelLook, total, totalGlow, colourTotal,
-    dispose() {
-      scene.traverse((object) => {
-        if (!(object instanceof Mesh)) return
-        object.geometry.dispose()
-        object.material.dispose()
-      })
-      scene.clear()
-    },
   }
 }

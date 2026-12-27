@@ -9,6 +9,9 @@ const { label, start = true, load } = defineProps<{
   load: () => Promise<(host: HTMLElement) => { dispose: () => void }>
 }>()
 
+/** Everything the picture needs has been downloaded, or it can't be drawn. */
+const emit = defineEmits<{ loaded: [] }>()
+
 const host = useTemplateRef('host')
 const failed = ref(false)
 let scene: { dispose: () => void } | undefined
@@ -23,6 +26,7 @@ async function draw() {
     // Every number still works without the picture, so the lesson goes on.
     failed.value = true
   }
+  if (!left) emit('loaded')
 }
 
 onMounted(() => watch(() => start, now => now && draw(), { immediate: true }))

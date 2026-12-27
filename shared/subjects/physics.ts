@@ -7,9 +7,10 @@ export const physics: Subject = {
   summary: 'Motion, heat, light, electricity',
   icon: 'i-lucide-magnet',
   topics: [
-    { slug: 'electricity-and-magnetism', title: 'Electricity and magnetism', lessons: planned(
-      'How does electricity flow?', 'How does resistance slow a current?', 'How does a battery push electricity?', 'How does a magnet pull?', 'How does a motor spin?', 'How does a generator make electricity?', 'How does a transformer change voltage?',
-    ) },
+    { slug: 'electricity-and-magnetism', title: 'Electricity and magnetism', lessons: [
+      { status: 'ready', slug: 'how-does-electricity-flow', title: 'How does electricity flow?', summary: 'Go inside a copper wire, follow one electron, and see why the bulb lights at once when the electrons only crawl.', access: 'free', sim: 'electric-current' },
+      ...planned('How does resistance slow a current?', 'How does a battery push electricity?', 'How does a magnet pull?', 'How does a motor spin?', 'How does a generator make electricity?', 'How does a transformer change voltage?'),
+    ] },
     { slug: 'light-and-optics', title: 'Light and optics', lessons: planned(
       'How does a mirror make an image?', 'How does light bend?', 'How does a lens focus light?', 'How does a prism make a rainbow?', 'How does your eye see?',
     ) },

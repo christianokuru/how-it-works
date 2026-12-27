@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test'
 import { collectProblems } from './helpers'
 
-const pages = ['/', '/subjects', '/subjects/physics', '/subjects/physics/light-and-optics', '/subjects/computer/artificial-intelligence', '/lessons/how-a-neural-network-works']
+const pages = ['/', '/subjects', '/subjects/physics', '/subjects/physics/light-and-optics', '/subjects/computer/artificial-intelligence', '/lessons/how-a-neural-network-works', '/lessons/how-does-electricity-flow']
 
 for (const path of pages) {
   test(`${path} opens cleanly`, async ({ page }) => {
@@ -28,8 +28,8 @@ test('a topic with nothing ready says so, and offers a lesson that is open', asy
   await page.goto('/subjects/physics/light-and-optics', { waitUntil: 'networkidle' })
   await expect(page.getByRole('heading', { name: 'How does light bend?' })).toBeVisible()
   await expect(page.getByRole('link', { name: 'How does light bend?' })).toHaveCount(0)
-  await page.getByRole('link', { name: 'How does a neural network work?' }).click()
-  await expect(page).toHaveURL('/lessons/how-a-neural-network-works')
+  await page.getByRole('link', { name: 'How does electricity flow?' }).click()
+  await expect(page).toHaveURL('/lessons/how-does-electricity-flow')
 })
 
 test('main buttons are big enough to tap', async ({ page }) => {

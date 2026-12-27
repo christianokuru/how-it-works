@@ -1,0 +1,150 @@
+import { DirectionalLight, Fog, HemisphereLight } from 'three'
+import { createCameraRig } from '../core/camera'
+import type { Shot } from '../core/camera'
+import { listenToGestures } from '../core/gestures'
+import { createLabels } from '../core/labels'
+import type { Label } from '../core/labels'
+import { createStage } from '../core/stage'
+import { createView } from '../core/view'
+import type { FindNearest } from '../core/view'
+import type { Crowd } from './crowd'
+import { createInside, TAP_REACH } from './inside'
+import type { End, Live, Picture, View } from './lab'
+import { BATTERY_AT, ENDS, SWITCH_AT, WAYS_IN } from './layout'
+import { colours, createGlowPicture, smooth } from './looks'
+import { createTorch } from './torch'
+
+/** What the visitor touched in the picture. */
+export type Tapped = { what: 'switch' | 'wire' } | { what: 'electron', electron: number } | { what: 'end', end: End }
+
+export interface SceneOptions {
+  /** The visitor asked for less movement. */
+  calm: boolean
+  live: Live
+  /** The biggest crowd it will have to draw. */
+  biggest: Crowd
+  onTap: (tapped: Tapped) => void
+  /** How far the visitor has zoomed: below 1 is closer, above 1 is further away. */
+  onZoom: (zoom: number) => void
+}
+
+export type TorchScene = ReturnType<typeof createScene>
+
+const START_DISTANCE = 260
+/** Labels wait until the camera has arrived. */
+const isThere = (view: View, distance: number) => view === 'torch' ? distance > 110 : view === 'battery' ? distance > 60 : distance < 28
+
+/** The 3D torch, from the table down to one electron. It only draws: it is told what to show, and reports what the visitor touches. */
+export function createScene(host: HTMLElement, { calm, live, biggest, onTap, onZoom }: SceneOptions) {
+  const stage = createStage(host, update)
+  const { scene, camera } = stage
+  const fog = new Fog(colours.background, 10, 30)
+  scene.fog = fog
+  const sun = new DirectionalLight(0xffffff, 2.6)
+  sun.position.set(-3, 6, 5)
+  scene.add(sun, new HemisphereLight(0xcfe0ec, 0x4a382e, 1.7))
+
+  const glowPicture = createGlowPicture()
+  const torch = createTorch(scene, glowPicture)
+  let picture: Picture | null = null
+  const inside = createInside(scene, glowPicture, biggest)
+  const labels = createLabels(host)
+  const { fit, project, nearestTo } = createView(stage)
+  const rig = createCameraRig(camera, calm, START_DISTANCE)
+  let waiting: readonly Label[] = []
+  let labelsShown = false
+
+  function shotOf({ view, meters }: Picture): Shot {
+    switch (view) {
+      // From the other side, the bulb doesn't hide the meter behind it.
+      case 'torch': return { target: [0, 2, -34], distance: fit(128, 196), turn: meters ? -0.8 : 0.16, tilt: 0.66, sway: 0.08 }
+      case 'battery': return { target: [BATTERY_AT[0], 2, BATTERY_AT[2]], distance: fit(62, 172), turn: 0.12, tilt: 0.42, sway: 0.08 }
+      case 'wire': return { target: [0, -0.35, 0], distance: fit(8.2, 9.4), turn: 0.32, tilt: 0.24, sway: 0.1 }
+      case 'bulb': return { target: [0, -0.35, 0], distance: fit(6, 7.6), turn: 0.32, tilt: 0.24, sway: 0.1 }
+      case 'ride': return { target: inside.followedAt(), distance: 6.6, turn: -0.6, tilt: 0.2, sway: 0.1 }
+    }
+  }
+
+  /** The torch is 40 times bigger than the piece of wire, so how deep the camera looks has to change on the way. */
+  function lookDeep(distance: number) {
+    const far = smooth(distance, 30, 150)
+    camera.near = Math.max(0.08, distance * 0.03)
+    camera.far = Math.max(80, distance * 6)
+    camera.updateProjectionMatrix()
+    fog.near = distance * (0.75 + far * 0.3)
+    fog.far = distance * (1.15 + far * 1.6) + 9
+  }
+
+  function update(seconds: number, now: number) {
+    if (!picture) return
+    const shot = shotOf(picture)
+    rig.update(shot, seconds, now)
+    const distance = rig.distance
+    lookDeep(distance)
+    torch.draw(picture, live, seconds, distance, calm)
+    const isClose = distance < 90
+    inside.visible = isClose && picture.view !== 'battery'
+    if (isClose) inside.draw(picture, live, camera, seconds, now)
+
+    const arrived = isThere(picture.view, distance)
+    if (arrived !== labelsShown) {
+      labelsShown = arrived
+      labels.set(arrived ? waiting : [])
+    }
+    labels.place(project, stage.size.width, stage.size.height)
+  }
+
+  // ---------- touch
+
+  function touch(findNearest: FindNearest) {
+    if (!picture) return
+    if (picture.view === 'torch') {
+      if (findNearest([SWITCH_AT, [SWITCH_AT[0], 14, SWITCH_AT[2] + 6]]) !== null) return onTap({ what: 'switch' })
+      if (findNearest(WAYS_IN) !== null) onTap({ what: 'wire' })
+      return
+    }
+    if (picture.view === 'battery') {
+      const end = findNearest(ENDS)
+      if (end !== null) onTap({ what: 'end', end: end === 0 ? 'minus' : 'plus' })
+      return
+    }
+    if (picture.electrons === 'hidden') return
+    const places = inside.electronsAt()
+    const near = places.map((_, i) => i).filter(i => Math.abs(places[i]![0]) < TAP_REACH && i !== picture!.followed)
+    const found = findNearest(near.map(i => places[i]!))
+    if (found !== null) onTap({ what: 'electron', electron: near[found]! })
+  }
+
+  const stopListening = listenToGestures(host, {
+    onDrag: rig.drag,
+    onZoom(factor) {
+      rig.zoomBy(factor)
+      onZoom(rig.zoom)
+    },
+    onTap: (x, y) => touch(nearestTo(x, y)),
+  })
+
+  stage.start()
+
+  return {
+    show(next: Picture) {
+      picture = next
+      inside.show(next)
+      torch.show(next)
+    },
+
+    /** Forgets how the visitor had turned the picture. */
+    straighten: () => rig.reset(),
+
+    setLabels(next: readonly Label[]) {
+      waiting = next
+      if (labelsShown) labels.set(next)
+    },
+
+    dispose() {
+      stopListening()
+      labels.dispose()
+      stage.dispose()
+    },
+  }
+}

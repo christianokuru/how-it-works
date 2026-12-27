@@ -1,6 +1,10 @@
+import { expect } from '@playwright/test'
 import type { Locator, Page } from '@playwright/test'
 
 export const button = (page: Page, name: string) => page.getByRole('button', { name, exact: true })
+/** The title of the stop a lesson is at. */
+export const words = (page: Page) => page.getByRole('heading', { level: 2 }).first()
+export const nextButton = (page: Page) => page.getByRole('navigation', { name: 'Lesson' }).getByRole('button').last()
 
 /** Remembers every error the page reports, so a test can check there were none. */
 export function collectProblems(page: Page) {
@@ -19,4 +23,30 @@ export async function draw(canvas: Locator, spots: [number, number][]) {
   await mouse.down()
   for (const spot of others) await mouse.move(...spot, { steps: 6 })
   await mouse.up()
+}
+
+/** Makes the browser act like one that can't draw 3D. The lesson works without it, and tests run much faster. */
+export async function turnOff3D(page: Page) {
+  await page.addInitScript(() => {
+    const original = HTMLCanvasElement.prototype.getContext
+    HTMLCanvasElement.prototype.getContext = function (this: HTMLCanvasElement, kind: string, ...rest: unknown[]) {
+      return kind.startsWith('webgl') ? null : original.call(this, kind as '2d', ...rest as [])
+    } as typeof original
+  })
+}
+
+/** Visits every stop, and opens and closes its "Why?". */
+export async function goThroughEveryStop(page: Page, stops: number) {
+  for (let stop = 1; stop <= stops; stop++) {
+    await expect(page.getByText(`${stop} of ${stops}`, { exact: true })).toBeVisible()
+    const title = await words(page).textContent()
+    if (await button(page, 'Why?').count()) {
+      await button(page, 'Why?').click()
+      await expect(words(page)).not.toHaveText(title!)
+      await button(page, 'Got it').click()
+      await expect(words(page)).toHaveText(title!)
+    }
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0)
+    if (stop < stops) await nextButton(page).click()
+  }
 }

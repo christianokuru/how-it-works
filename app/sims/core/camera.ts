@@ -13,10 +13,10 @@ export interface Shot {
 }
 
 /** Moves smoothly between shots, and lets the visitor look around from each one. */
-export function createCameraRig(camera: PerspectiveCamera, calm: boolean) {
+export function createCameraRig(camera: PerspectiveCamera, calm: boolean, startDistance = 46) {
   const target = new Vector3()
   const goal = new Vector3()
-  let distance = 46
+  let distance = startDistance
   let turn = 0.25
   let tilt = 0.3
   let dragTurn = 0
@@ -25,6 +25,8 @@ export function createCameraRig(camera: PerspectiveCamera, calm: boolean) {
 
   return {
     get zoom() { return zoom },
+    /** How far the camera is from what it looks at. */
+    get distance() { return distance },
 
     drag(right: number, down: number) {
       dragTurn -= right * 0.008

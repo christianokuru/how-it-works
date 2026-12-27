@@ -1,27 +1,14 @@
 import { expect, test } from '@playwright/test'
 import type { Page } from '@playwright/test'
-import { button, collectProblems, draw } from './helpers'
+import { button, collectProblems, draw, goThroughEveryStop, nextButton, turnOff3D, words } from './helpers'
 
 const LESSON = '/lessons/how-a-neural-network-works'
 const STOPS = 23
-
-const words = (page: Page) => page.getByRole('heading', { level: 2 }).first()
-const nextButton = (page: Page) => page.getByRole('navigation', { name: 'Lesson' }).getByRole('button').last()
 
 /** Opens the lesson and waits until the network has trained. */
 async function openLesson(page: Page) {
   await page.goto(LESSON)
   await expect(page.getByText(`1 of ${STOPS}`)).toBeVisible({ timeout: 90_000 })
-}
-
-/** Makes the browser act like one that can't draw 3D. The lesson works without it, and tests run much faster. */
-async function turnOff3D(page: Page) {
-  await page.addInitScript(() => {
-    const original = HTMLCanvasElement.prototype.getContext
-    HTMLCanvasElement.prototype.getContext = function (this: HTMLCanvasElement, kind: string, ...rest: unknown[]) {
-      return kind.startsWith('webgl') ? null : original.call(this, kind as '2d', ...rest as [])
-    } as typeof original
-  })
 }
 
 test('fits the screen', async ({ page }) => {
@@ -41,18 +28,7 @@ test.describe('the whole journey', () => {
   test('goes through every stop and opens every "Why?"', async ({ page }) => {
     const problems = collectProblems(page)
     await openLesson(page)
-    for (let stop = 1; stop <= STOPS; stop++) {
-      await expect(page.getByText(`${stop} of ${STOPS}`, { exact: true })).toBeVisible()
-      const title = await words(page).textContent()
-      if (await button(page, 'Why?').count()) {
-        await button(page, 'Why?').click()
-        await expect(words(page)).not.toHaveText(title!)
-        await button(page, 'Got it').click()
-        await expect(words(page)).toHaveText(title!)
-      }
-      expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0)
-      if (stop < STOPS) await nextButton(page).click()
-    }
+    await goThroughEveryStop(page, STOPS)
     expect(problems).toEqual([])
   })
 
