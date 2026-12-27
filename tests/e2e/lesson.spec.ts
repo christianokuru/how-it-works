@@ -1,19 +1,12 @@
 import { expect, test } from '@playwright/test'
 import type { Page } from '@playwright/test'
+import { button, collectProblems, draw } from './helpers'
 
 const LESSON = '/lessons/how-a-neural-network-works'
 const STOPS = 23
 
-const button = (page: Page, name: string) => page.getByRole('button', { name, exact: true })
 const words = (page: Page) => page.getByRole('heading', { level: 2 }).first()
 const nextButton = (page: Page) => page.getByRole('navigation', { name: 'Lesson' }).getByRole('button').last()
-
-function collectProblems(page: Page) {
-  const problems: string[] = []
-  page.on('console', message => message.type() === 'error' && problems.push(message.text()))
-  page.on('pageerror', error => problems.push(error.message))
-  return problems
-}
 
 /** Opens the lesson and waits until the network has trained. */
 async function openLesson(page: Page) {
@@ -29,15 +22,6 @@ async function turnOff3D(page: Page) {
       return kind.startsWith('webgl') ? null : original.call(this, kind as '2d', ...rest as [])
     } as typeof original
   })
-}
-
-async function draw(page: Page, spots: [number, number][]) {
-  const pad = (await page.locator('dialog canvas').boundingBox())!
-  const [first, ...others] = spots.map(([x, y]) => [pad.x + pad.width * x, pad.y + pad.height * y] as const)
-  await page.mouse.move(...first!)
-  await page.mouse.down()
-  for (const spot of others) await page.mouse.move(...spot, { steps: 6 })
-  await page.mouse.up()
 }
 
 test('fits the screen', async ({ page }) => {
@@ -95,7 +79,7 @@ test.describe('the whole journey', () => {
 
     await button(page, 'System').click()
     await button(page, 'Draw one').click()
-    await draw(page, [[0.5, 0.15], [0.5, 0.85]])
+    await draw(page.locator('dialog canvas'), [[0.5, 0.15], [0.5, 0.85]])
     await button(page, 'Send it in').click()
     await button(page, 'No, teach it').click()
     await button(page, '8').click()

@@ -18,7 +18,7 @@ for (const path of pages) {
 
 test('the home page leads to the first lesson', async ({ page }) => {
   await page.goto('/', { waitUntil: 'networkidle' })
-  await page.getByRole('link', { name: 'See the first lesson' }).click()
+  await page.getByRole('link', { name: 'Start the first lesson' }).click()
   await expect(page).toHaveURL('/lessons/how-a-neural-network-works')
   await expect(page.locator('h1')).toHaveText('How does a neural network work?')
 })
@@ -30,7 +30,7 @@ test('planned lessons cannot be opened', async ({ page }) => {
 
 test('main buttons are big enough to tap', async ({ page }) => {
   await page.goto('/', { waitUntil: 'networkidle' })
-  for (const name of ['All lessons', 'See the first lesson']) {
+  for (const name of ['All lessons', 'Start the first lesson']) {
     const box = await page.getByRole('link', { name }).boundingBox()
     expect(box?.height).toBeGreaterThanOrEqual(44)
   }

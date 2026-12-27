@@ -1,5 +1,5 @@
 import { computed, inject, provide, ref, shallowRef } from 'vue'
-import type { InjectionKey } from 'vue'
+import type { InjectionKey, Ref } from 'vue'
 import {
   biasIndex, blame, chancesOf, drawing, guessOf, indexOfBiggest, labelOf, moveWeights, neuronKey, runNetwork, scoreOf, weightIndex,
 } from './engine'
@@ -39,8 +39,7 @@ export interface Look extends Shot {
 export type Lab = ReturnType<typeof createLab>
 
 /** Everything that can change while a visitor plays with the network. The scene and the panels only read from it. */
-export function createLab() {
-  const checkpoints = shallowRef<readonly Checkpoint[]>([])
+export function createLab(checkpoints: Readonly<Ref<readonly Checkpoint[]>>) {
   const checkpoint = ref(0)
   /** The visitor's own version of the weights, inside one stop. */
   const changedWeights = shallowRef<Weights | null>(null)

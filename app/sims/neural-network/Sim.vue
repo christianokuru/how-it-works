@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { CHECKPOINT_ROUNDS } from './engine'
 import { createExplorer, depths, provideExplorer } from './explore'
 import DrawDialog from './DrawDialog.vue'
 import ExploreWords from './ExploreWords.vue'
@@ -11,17 +10,17 @@ import { sceneLabels } from './sceneLabels'
 import { stops } from './stops'
 import TeachWords from './TeachWords.vue'
 import { createTour } from './tour'
-import { trainInSlices } from './training'
+import { checkpoints, isTrained, joinTraining, trainedShare } from './training'
 
 const { title } = defineProps<{ title: string }>()
 
 const calm = useReducedMotion()
-const lab = createLab()
+const lab = createLab(checkpoints)
 const tour = createTour(lab, calm)
 const explorer = createExplorer(lab)
 provideLab(lab)
 provideExplorer(explorer)
-const { exploring, checkpoints } = lab
+const { exploring } = lab
 const { stop, asking } = tour
 
 const player = useTemplateRef('player')
@@ -34,7 +33,6 @@ const ready = ref(false)
 const answered = ref(false)
 const noPicture = ref(false)
 const scene = shallowRef<NetworkScene>()
-const trained = computed(() => checkpoints.value.length / CHECKPOINT_ROUNDS.length)
 
 // ---------- moving around
 
@@ -96,7 +94,7 @@ function connect(network: NetworkScene) {
   watch(lab.correction, directions => directions ? network.correct(directions) : network.stopCorrecting())
 }
 
-let stopTraining = () => {}
+let leaveTraining = () => {}
 let left = false
 const scope = getCurrentScope()!
 
@@ -120,22 +118,19 @@ async function drawPicture() {
 }
 
 onMounted(() => {
-  stopTraining = trainInSlices(
-    (checkpoint) => {
-      checkpoints.value = [...checkpoints.value, checkpoint]
-      // The untrained network can be drawn while the rest is still training.
-      if (checkpoints.value.length === 1) drawPicture()
-    },
-    () => {
-      ready.value = true
-      visit(0)
-    },
-  )
+  leaveTraining = joinTraining()
+  // The untrained network can be drawn while the rest is still training.
+  watch(() => checkpoints.value.length > 0, started => started && drawPicture(), { immediate: true })
+  watch(isTrained, (done) => {
+    if (!done) return
+    ready.value = true
+    visit(0)
+  }, { immediate: true })
 })
 
 onBeforeUnmount(() => {
   left = true
-  stopTraining()
+  leaveTraining()
   scene.value?.dispose()
 })
 </script>
@@ -187,7 +182,7 @@ onBeforeUnmount(() => {
         text="A real one is training on your device. It takes a few seconds."
       />
       <LessonPanelsShareBar
-        :share="trained"
+        :share="trainedShare"
         class="mt-2"
       />
     </template>

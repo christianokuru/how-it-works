@@ -2,32 +2,53 @@
 import { lessons } from '#shared/lessons'
 
 const { site } = useAppConfig()
-const first = lessons[0]!
+const firstLesson = `/lessons/${lessons[0]!.slug}`
 
-useSeoMeta({ title: 'Go inside and see it happen' })
+useSeoMeta({ title: 'See how a neural network works, from the inside' })
 </script>
 
 <template>
   <div>
-    <UContainer class="py-14 sm:py-20">
-      <h1 class="max-w-3xl text-4xl leading-[1.05] font-semibold text-balance text-highlighted sm:text-5xl">
+    <UContainer class="grid max-w-6xl items-center gap-x-16 gap-y-4 pt-5 pb-14 md:grid-cols-[minmax(0,1fr)_380px] md:py-16">
+      <div>
+        <h1 class="text-[28px] leading-[1.1] font-semibold text-balance text-highlighted sm:text-4xl md:text-5xl">
+          Draw a digit. Can a neural network read it?
+        </h1>
+        <p class="mt-2 max-w-prose text-toned md:mt-4 md:text-lg">
+          When you start drawing, a real one starts learning on your device.
+        </p>
+      </div>
+      <div class="mx-auto w-full max-w-[380px]">
+        <HomeDemo :lesson-path="firstLesson" />
+        <p class="mt-3 text-sm text-muted">
+          It all runs on your own device. Your drawing is never sent anywhere.
+        </p>
+      </div>
+    </UContainer>
+
+    <UContainer
+      as="section"
+      class="border-t border-default py-14"
+    >
+      <h2 class="max-w-2xl text-3xl leading-tight font-semibold text-balance text-highlighted">
         {{ site.promise }}
-      </h1>
-      <p class="mt-5 max-w-prose text-lg text-toned">
-        Learn deep learning from inside a real neural network. You follow the numbers, change them, and see what happens. No maths or coding needed.
+      </h2>
+      <p class="mt-4 max-w-prose text-toned">
+        You follow the numbers through a real network, change them, and see what happens. No maths or coding needed.
       </p>
-      <div class="mt-8 flex flex-wrap items-center gap-x-5 gap-y-3">
+      <div class="mt-6 flex flex-wrap items-center gap-x-5 gap-y-3">
         <UButton
-          :to="`/lessons/${first.slug}`"
+          :to="firstLesson"
           size="xl"
         >
-          See the first lesson
+          Start the first lesson
         </UButton>
         <p class="text-muted">
           Free during early access
         </p>
       </div>
     </UContainer>
+
     <UContainer
       as="section"
       class="pb-16"
