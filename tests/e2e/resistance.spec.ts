@@ -5,6 +5,7 @@ import { button, collectProblems, goThroughEveryStop, nextButton, openLesson as 
 const SLUG = 'how-does-resistance-slow-a-current'
 const STOPS = 13
 const openLesson = (page: Page, stop?: number) => openAt(page, SLUG, STOPS, stop)
+const slider = (page: Page, name: string) => page.getByRole('slider', { name })
 /** The stop itself, without the written lesson below it. */
 const stopOf = (page: Page) => page.locator('[aria-live=polite]')
 
@@ -15,7 +16,7 @@ test('fits the screen, and swapping the wire dims the bulb', async ({ page }) =>
   // The label on the wire shows that the picture is ready.
   await expect(page.getByText('Battery: 3 V', { exact: true })).toBeVisible({ timeout: 60_000 })
   await button(page, 'Nichrome').click()
-  await expect(page.getByText('0.18 A', { exact: true })).toBeVisible()
+  await expect(page.getByText('0.18 A')).toBeVisible()
   expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0)
   expect(problems).toEqual([])
 })
@@ -45,10 +46,10 @@ test.describe('the whole journey', () => {
   test('the numbers follow what the visitor does, even without 3D', async ({ page }) => {
     await turnOff3D(page)
     await openLesson(page, 5)
-    await page.getByLabel('Push').fill('3')
+    await slider(page, 'Push').fill('3')
     await expect(page.getByText('0.30 A')).toBeVisible()
     await nextButton(page).click()
-    await page.getByLabel('Length').fill('2')
+    await slider(page, 'Length').fill('2')
     await expect(page.getByText('0.075 A')).toBeVisible()
     await expect(page.getByText('20.0 Ω')).toBeVisible()
   })
@@ -58,11 +59,11 @@ test.describe('the whole journey', () => {
     await openLesson(page, 10)
     const answer = page.getByRole('status').filter({ hasText: 'Your wire' })
     await expect(answer).toContainText('You need more.')
-    await page.getByLabel('Length').fill('2')
+    await slider(page, 'Length').fill('2')
     await expect(answer).toContainText('That’s it!')
     await button(page, 'Half area').click()
     await expect(answer).toContainText('That’s too much.')
-    await page.getByLabel('Length').fill('1')
+    await slider(page, 'Length').fill('1')
     await expect(answer).toContainText('That’s it!')
   })
 
@@ -73,7 +74,7 @@ test.describe('the whole journey', () => {
     await expect(words(page)).toHaveText('Nichrome: 10.0 Ω')
     await button(page, 'Copper').click()
     await expect(words(page)).toHaveText('Copper: 0.15 Ω')
-    await page.getByLabel('Heat').fill('600')
+    await slider(page, 'Heat').fill('600')
     await expect(words(page)).toHaveText('Copper: 0.50 Ω')
     await button(page, 'Atoms').click()
     await expect(page.getByText('You’re next to one electron.')).toBeVisible()
