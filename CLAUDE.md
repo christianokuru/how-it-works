@@ -69,6 +69,7 @@ shared/
 tests/
   unit/
   e2e/
+scripts/                     serve-static.mjs, a small file server for the tests
 prototype/                   reference only. Never import from it
 ```
 
