@@ -1,12 +1,13 @@
+import { createBuilder } from '../core/builder'
 import {
-  AdditiveBlending, BoxGeometry, BufferAttribute, BufferGeometry, CanvasTexture, CatmullRomCurve3, Group, InstancedMesh, MathUtils, Mesh, Object3D, Points,
+  AdditiveBlending, BoxGeometry, BufferAttribute, BufferGeometry, CatmullRomCurve3, Group, MathUtils, Points,
   PointsMaterial, SphereGeometry, TorusGeometry, TubeGeometry, Vector3,
 } from 'three'
-import type { Material, Object3DEventMap, PerspectiveCamera, Scene } from 'three'
+import type { PerspectiveCamera, Scene, CanvasTexture, InstancedMesh } from 'three'
+import { createSignPicture, flat, solid } from '../core/looks'
 import { FIELD_OF_VIEW } from '../core/stage'
-import type { Point } from '../core/types'
 import { LIQUID_AT } from './layout'
-import { colours, flat, solid } from './looks'
+import { colours } from './looks'
 import type { Picture } from './picture'
 import { COLUMNS, DIP_SECONDS, HALF_DEPTH, HALF_HEIGHT, LAYERS, PLATE_AT, ROWS, siteAt, SIDES } from './plates'
 import type { IonKind, Plates, Side } from './plates'
@@ -31,48 +32,13 @@ const ionLooks: Record<IonKind, { colour: number, size: number }> = {
   sulfate: { colour: colours.sulfate, size: 1.35 },
 }
 
-/** "2+" or "2−", to float on an ion. */
-function signPicture(text: string) {
-  const canvas = document.createElement('canvas')
-  canvas.width = canvas.height = 64
-  const pen = canvas.getContext('2d')!
-  pen.font = '600 40px "Instrument Sans", sans-serif'
-  pen.textAlign = 'center'
-  pen.textBaseline = 'middle'
-  pen.lineWidth = 9
-  pen.strokeStyle = '#040608'
-  pen.strokeText(text, 32, 34)
-  pen.fillStyle = '#eef4f8'
-  pen.fillText(text, 32, 34)
-  return new CanvasTexture(canvas)
-}
-
 /** Two metal plates in their liquids, close enough to see every atom and ion. */
 export function createLiquid(scene: Scene, glowPicture: CanvasTexture) {
   const group = new Group()
   group.position.set(...LIQUID_AT)
   scene.add(group)
-  const dummy = new Object3D<Object3DEventMap>()
+  const { add, many, put } = createBuilder(group)
   const toCamera = new Vector3()
-
-  const add = (geometry: BufferGeometry, look: Material, [x, y, z]: Point = [0, 0, 0], to: Object3D = group) => {
-    const mesh = new Mesh(geometry, look)
-    mesh.position.set(x, y, z)
-    to.add(mesh)
-    return mesh
-  }
-  const many = (geometry: BufferGeometry, look: Material, count: number, to: Object3D = group) => {
-    const mesh = new InstancedMesh(geometry, look, count)
-    mesh.frustumCulled = false
-    to.add(mesh)
-    return mesh
-  }
-  const put = (mesh: InstancedMesh, index: number, x: number, y: number, z: number, size: number) => {
-    dummy.position.set(x, y, z)
-    dummy.scale.setScalar(Math.max(0.0001, size))
-    dummy.updateMatrix()
-    mesh.setMatrixAt(index, dummy.matrix)
-  }
 
   // ---------- the liquids and what is between them
   const half = PLATE_AT + 2.6
@@ -114,7 +80,7 @@ export function createLiquid(scene: Scene, glowPicture: CanvasTexture) {
     group.add(points)
     return { places, points }
   }
-  const signs = { plus: spots(signPicture('2+'), 0.6), minus: spots(signPicture('2−'), 0.6) }
+  const signs = { plus: spots(createSignPicture('2+'), 0.6), minus: spots(createSignPicture('2−'), 0.6) }
   const chosen = spots(glowPicture, 1.6, { color: colours.followedGlow, blending: AdditiveBlending })
 
   // ---------- the wire over the top
@@ -135,7 +101,7 @@ export function createLiquid(scene: Scene, glowPicture: CanvasTexture) {
       for (let below = 0; below < height && count < MOST_ATOMS; below++) {
         // A layer that is sliding out of the picture stays behind the others.
         const x = top + way * below
-        if (Math.abs(x) < PLATE_AT + LAYERS + 0.4) put(atoms, count++, x + way * 0.5, y, z, 1)
+        if (Math.abs(x) < PLATE_AT + LAYERS + 0.4) put(atoms, count++, [x + way * 0.5, y, z], 1)
       }
     })
     atoms.count = count
@@ -147,7 +113,7 @@ export function createLiquid(scene: Scene, glowPicture: CanvasTexture) {
       mesh.count = Math.min(MOST_EXTRAS, Math.max(0, amount))
       for (let i = 0; i < mesh.count; i++) {
         const [across, up] = [(i * 0.618034) % 1, (i * 0.381966 * 1.37 + 0.13) % 1]
-        put(mesh, i, way * (PLATE_AT + 0.1 + across * (LAYERS - 0.3)), (up - 0.5) * (HALF_HEIGHT * 2 - 0.5), HALF_DEPTH + 0.15, 1)
+        put(mesh, i, [way * (PLATE_AT + 0.1 + across * (LAYERS - 0.3)), (up - 0.5) * (HALF_HEIGHT * 2 - 0.5), HALF_DEPTH + 0.15], 1)
       }
       mesh.instanceMatrix.needsUpdate = true
     }
@@ -162,7 +128,7 @@ export function createLiquid(scene: Scene, glowPicture: CanvasTexture) {
       if (side && ion.side !== side) continue
       const count = counts[ion.kind]
       if (count >= MOST_IONS) continue
-      put(ions[ion.kind], count, ion.x, ion.y, ion.z, ion.size)
+      put(ions[ion.kind], count, [ion.x, ion.y, ion.z], ion.size)
       counts[ion.kind]++
       const sign = ion.kind === 'sulfate' ? 'minus' : 'plus'
       if (used[sign] < MOST_IONS) signs[sign].places.set([ion.x + toCamera.x, ion.y + toCamera.y, ion.z + toCamera.z], used[sign]++ * 3)
@@ -184,7 +150,7 @@ export function createLiquid(scene: Scene, glowPicture: CanvasTexture) {
       // Every electron that the model moves pushes the whole row one place on.
       const share = (((i + model.throughWire) / WIRE_BEADS) % 1 + 1) % 1
       wirePath.getPointAt(share, at)
-      put(beads, i, at.x, at.y, at.z, 1)
+      put(beads, i, [at.x, at.y, at.z], 1)
     }
     beads.instanceMatrix.needsUpdate = true
   }

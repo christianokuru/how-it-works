@@ -1,9 +1,10 @@
 import { BoxGeometry, BufferGeometry, CatmullRomCurve3, CylinderGeometry, Group, Mesh, TubeGeometry, Vector3 } from 'three'
 import type { MeshStandardMaterial } from 'three'
+import { flat, solid } from '../core/looks'
 import type { Point } from '../core/types'
 import { WIRE_RADIUS } from './crowd'
 import { TEST_FROM, TEST_METRES, TEST_TO, testEnd } from './layout'
-import { colours, flat, metalColours, solid } from './looks'
+import { colours, metalColours } from './looks'
 import type { Picture } from './picture'
 
 /** The biggest area we test is drawn as thick as the copper around it. */

@@ -65,7 +65,9 @@ app/
     lessons/[slug].vue       finds the lesson's sim and written text by folder name
   sims/
     core/                    shared by every sim: stage (the renderer), frames (the frame loop), camera, view (screen and taps), gestures, labels,
-                             depths (zoom levels), tour (where the visitor is), written (the lesson as text), text helpers
+                             world (all of these together, for a lesson in one 3D scene), builder and looks (shapes, materials, the site's colours in 3D),
+                             depths (zoom levels), explorer (free exploring), tour (where the visitor is), written (the lesson as text), text helpers,
+                             SceneLesson.vue (LessonTour with one 3D scene in it, and the time that runs in both)
     neural-network/
       engine.ts              the maths. No DOM, no three.js, no Vue
       data.ts                handwriting data
@@ -92,10 +94,17 @@ app/
                              inside.ts (the inside of a wire) and liquid.ts (the plates and ions)
       looks.ts               the 3D colours and materials
       explore.ts             free exploring, from the circuit down
-      TorchLesson.vue        LessonTour with the 3D torch in it. A lesson's Sim.vue adds words and panels
+      TorchLesson.vue        SceneLesson with the 3D torch in it. A lesson's Sim.vue adds words and panels
     electric-current/        "How does electricity flow?". lab, stops, panels and so on, as in neural-network
     resistance/              "How does resistance slow a current?". The same, and heater.ts: a heater and its cable
     battery/                 "How does a battery push electricity?". The same
+    magnet/                  "How does a magnet pull?". The same, with its own scene. No DOM, no three.js and no Vue in these five:
+      field.ts               the field of bar magnets, exact, in SI units
+      nail.ts                how much of a magnet a nail becomes, and its pull
+      table.ts               what slides on the table, and when it jumps
+      needles.ts             tiny magnets that hold on to their neighbours (Heisenberg model): domains, steel, heat
+      earth.ts               the Earth's field, as one small magnet in its middle
+      tableTop.ts, grid.ts, globe.ts    the three pictures that scene.ts joins
 config/offline.ts            installing and offline use
 server/routes/               robots.txt, written while the site is built. No server runs
 public/share/                share pictures: site.jpg, and one per lesson named after its slug
@@ -207,6 +216,22 @@ For the battery lesson (zinc and copper in glass, 10 cm by 10 cm, 4 cm apart, 3 
 | Zinc used, and copper grown, in each cell | 32.7 g, and 31.8 g |
 
 The plates up close are never told the 1.10 V. They must find it by themselves, use one zinc atom and one copper ion for every two electrons, stop when ions can't cross the wall, and run backwards on a charger.
+
+For the magnet lesson (a ferrite bar of 50 x 12 x 12 mm, 0.39 T, and an iron nail of 40 x 3 mm):
+
+| Check | Expected |
+|---|---|
+| Field 1 cm in front of the magnet | 32 mT |
+| Pull on the nail at 1 cm, and at 2 cm | 0.062 N, and 0.0074 N |
+| The nail jumps at | about 2.1 cm, with a typical friction of 0.3 |
+| Aluminium at 1 cm, next to iron | about 1 million times weaker. Copper is pushed away |
+| Two magnets 1 cm apart | 1.16 N, a pull or a push |
+| Atoms lined up at 20 °C, 700 °C and 900 °C | 99%, about half, and under 25% (chance, in a small block) |
+| Iron stops being magnetic at | 770 °C, which sets the needles' hold on each other |
+| Lined up after stroking and resting | soft iron under 35%, steel over 80% |
+| Earth's field in Lagos | 31 µT, as one small magnet |
+
+The needles are never told to make domains, or to point along a magnet. That must come out by itself.
 
 ## 8. Quality
 

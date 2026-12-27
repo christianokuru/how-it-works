@@ -1,18 +1,12 @@
-import { DirectionalLight, Fog, HemisphereLight } from 'three'
-import { createCameraRig } from '../core/camera'
+import { createGlowPicture } from '../core/looks'
 import type { Shot } from '../core/camera'
-import { listenToGestures } from '../core/gestures'
-import { createLabels } from '../core/labels'
-import type { Label } from '../core/labels'
-import { createStage } from '../core/stage'
-import { createView } from '../core/view'
 import type { FindNearest } from '../core/view'
+import { createWorld } from '../core/world'
 import { WIRE_RADIUS } from './crowd'
 import type { Crowd } from './crowd'
 import { createInside, TAP_REACH } from './inside'
 import { BATTERY_AT, ENDS, jarsAt, LIQUID_AT, SWITCH_AT, WAYS_IN } from './layout'
-import { colours, createGlowPicture, smooth } from './looks'
-import type { End, Live, Picture, View } from './picture'
+import type { End, Live, Picture } from './picture'
 import { createLiquid } from './liquid'
 import { createTorch } from './torch'
 
@@ -30,32 +24,17 @@ export interface SceneOptions {
   onZoom: (zoom: number) => void
 }
 
-export type TorchScene = ReturnType<typeof createScene>
-
 const START_DISTANCE = 260
-/** Labels wait until the camera has arrived. */
-const isThere = (view: View, distance: number) => view === 'torch' ? distance > 110 : view === 'battery' ? distance > 60 : view === 'jar' || view === 'cut' ? distance > 28 && distance < 130 : distance < 38
 
 /** The 3D torch, from the table down to one electron. It only draws: it is told what to show, and reports what the visitor touches. */
 export function createScene(host: HTMLElement, { calm, live, biggest, onTap, onZoom }: SceneOptions) {
-  const stage = createStage(host, update)
-  const { scene, camera } = stage
-  const fog = new Fog(colours.background, 10, 30)
-  scene.fog = fog
-  const sun = new DirectionalLight(0xffffff, 2.6)
-  sun.position.set(-3, 6, 5)
-  scene.add(sun, new HemisphereLight(0xcfe0ec, 0x4a382e, 1.7))
-
+  let picture: Picture | null = null
+  const world = createWorld(host, { calm, startDistance: START_DISTANCE, shot: () => picture && shotOf(picture), draw, onTap: touch, onZoom })
+  const { scene, camera, fit } = world
   const glowPicture = createGlowPicture()
   const torch = createTorch(scene, glowPicture)
-  let picture: Picture | null = null
   const inside = createInside(scene, glowPicture, biggest)
   const liquid = createLiquid(scene, glowPicture)
-  const labels = createLabels(host)
-  const { fit, project, nearestTo } = createView(stage)
-  const rig = createCameraRig(camera, calm, START_DISTANCE)
-  let waiting: readonly Label[] = []
-  let labelsShown = false
 
   /** One plate from its open side, or both from the front. */
   function liquidShot({ liquid }: Picture): Shot {
@@ -81,22 +60,8 @@ export function createScene(host: HTMLElement, { calm, live, biggest, onTap, onZ
     }
   }
 
-  /** The torch is 40 times bigger than the piece of wire, so how deep the camera looks has to change on the way. */
-  function lookDeep(distance: number) {
-    const far = smooth(distance, 30, 150)
-    camera.near = Math.max(0.08, distance * 0.03)
-    camera.far = Math.max(80, distance * 6)
-    camera.updateProjectionMatrix()
-    fog.near = distance * (0.75 + far * 0.3)
-    fog.far = distance * (1.15 + far * 1.6) + 9
-  }
-
-  function update(seconds: number, now: number) {
+  function draw(seconds: number, now: number, distance: number) {
     if (!picture) return
-    const shot = shotOf(picture)
-    rig.update(shot, seconds, now)
-    const distance = rig.distance
-    lookDeep(distance)
     torch.draw(picture, live, seconds, distance, calm)
     const isClose = distance < 90
     const isWire = picture.view === 'wire' || picture.view === 'ride' || picture.view === 'bulb' || (picture.view === 'torch' && !picture.jars)
@@ -107,13 +72,6 @@ export function createScene(host: HTMLElement, { calm, live, biggest, onTap, onZ
     if (liquid.group.visible) liquid.draw(picture, camera, seconds, calm)
     // The table would shine through the liquid.
     torch.group.visible &&= picture.view !== 'liquid' || distance > 45
-
-    const arrived = isThere(picture.view, distance)
-    if (arrived !== labelsShown) {
-      labelsShown = arrived
-      labels.set(arrived ? waiting : [])
-    }
-    labels.place(project, stage.size.width, stage.size.height)
   }
 
   // ---------- touch
@@ -139,17 +97,6 @@ export function createScene(host: HTMLElement, { calm, live, biggest, onTap, onZ
     if (found !== null) onTap({ what: 'electron', electron: near[found]! })
   }
 
-  const stopListening = listenToGestures(host, {
-    onDrag: rig.drag,
-    onZoom(factor) {
-      rig.zoomBy(factor)
-      onZoom(rig.zoom)
-    },
-    onTap: (x, y) => touch(nearestTo(x, y)),
-  })
-
-  stage.start()
-
   return {
     show(next: Picture) {
       picture = next
@@ -157,18 +104,8 @@ export function createScene(host: HTMLElement, { calm, live, biggest, onTap, onZ
       torch.show(next)
     },
 
-    /** Forgets how the visitor had turned the picture. */
-    straighten: () => rig.reset(),
-
-    setLabels(next: readonly Label[]) {
-      waiting = next
-      if (labelsShown) labels.set(next)
-    },
-
-    dispose() {
-      stopListening()
-      labels.dispose()
-      stage.dispose()
-    },
+    straighten: world.straighten,
+    setLabels: world.setLabels,
+    dispose: world.dispose,
   }
 }

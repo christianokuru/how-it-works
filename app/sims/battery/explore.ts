@@ -1,11 +1,9 @@
-import { createExplorer as createTorchExplorer } from '../electricity/explore'
-import type { Depth } from '../electricity/explore'
+import { createExplorer as createAnyExplorer } from '../core/explorer'
 import type { Lab } from './lab'
 
 /** From the whole circuit down to the ions. */
-const depths: readonly Depth[] = [
+export const createExplorer = (lab: Lab) => createAnyExplorer(lab.view, lab.explore, [
   { name: 'Circuit', view: 'torch' },
   { name: 'Cells', view: 'jar' },
   { name: 'Ions', view: 'liquid' },
-]
-export const createExplorer = (lab: Lab) => createTorchExplorer(lab.view, lab.explore, depths)
+])

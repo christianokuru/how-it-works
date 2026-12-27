@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test'
 import type { Page } from '@playwright/test'
-import { button, collectProblems, goThroughEveryStop, nextButton, openLesson as openAt, turnOff3D, words } from './helpers'
+import { button, collectProblems, filledShare, goThroughEveryStop, nextButton, openLesson as openAt, turnOff3D, words } from './helpers'
 
 const SLUG = 'how-does-a-battery-push-electricity'
 const STOPS = 15
@@ -20,6 +20,11 @@ test('fits the screen, and closing the switch lights the bulb', async ({ page })
   await expect(page.getByText('0.27 A')).toBeVisible()
   expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0)
   expect(problems).toEqual([])
+})
+
+test('draws the plates and the ions', async ({ page }) => {
+  await openLesson(page, 7)
+  await expect.poll(() => filledShare(page), { timeout: 30_000 }).toBeGreaterThan(0.12)
 })
 
 test.describe('the whole journey', () => {

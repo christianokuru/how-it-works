@@ -3,11 +3,12 @@ import {
   LineSegments, Mesh, Object3D, Points, PointsMaterial, Quaternion, SphereGeometry, TorusGeometry, Vector3,
 } from 'three'
 import type { CanvasTexture, Material, PerspectiveCamera, Scene } from 'three'
+import { flat, glowSprite, smooth, solid } from '../core/looks'
 import type { Point } from '../core/types'
 import { ATOM_RADIUS, ELECTRON_RADIUS, NEXT_ATOM, PIECE, WIRE_RADIUS } from './crowd'
 import type { Crowd, Electron } from './crowd'
 import { brightnessOf, shakeOf, toKelvin } from './engine'
-import { colours, flat, forScreen, glowSprite, hotColour, metalColours, smooth, solid } from './looks'
+import { colours, forScreen, hotColour, metalColours } from './looks'
 import type { Live, Picture } from './picture'
 
 /** Both ends of the piece fade away between these places. */

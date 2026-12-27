@@ -1,9 +1,10 @@
 import { BoxGeometry, CatmullRomCurve3, CylinderGeometry, DoubleSide, Group, Mesh, PlaneGeometry, RingGeometry, TubeGeometry, Vector3 } from 'three'
 import type { BufferGeometry, Material, Object3D } from 'three'
+import { solid } from '../core/looks'
 import type { Point } from '../core/types'
 import { copperGrown, zincLeft } from './cell'
 import { BATTERY_AT, DRY_LAYERS, ENDS, jarsAt, JAR_PLATE, JAR_TOP } from './layout'
-import { colours, plateColours, solid } from './looks'
+import { colours, plateColours } from './looks'
 import type { Picture } from './picture'
 
 const [, , Z] = BATTERY_AT

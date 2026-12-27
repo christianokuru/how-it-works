@@ -1,15 +1,17 @@
+import { createBuilder } from '../core/builder'
 import {
-  BoxGeometry, CatmullRomCurve3, CircleGeometry, Color, ConeGeometry, CylinderGeometry, Group, InstancedMesh, Mesh, Object3D, PointLight,
+  BoxGeometry, CatmullRomCurve3, CircleGeometry, Color, ConeGeometry, CylinderGeometry, Group, Object3D, PointLight,
   SphereGeometry, TubeGeometry, Vector3,
 } from 'three'
-import type { BufferGeometry, CanvasTexture, Material, Scene } from 'three'
+import type { CanvasTexture, Scene } from 'three'
+import { flat, glowSprite, smooth, solid } from '../core/looks'
 import type { Point } from '../core/types'
 import { WIRE_RADIUS } from './crowd'
 import { brightnessOf, pushMeetsAfter, pushReached } from './engine'
 import {
   awayFromSwitch, BATTERY_AT, BULB_AT, CELL_LENGTH, ENDS, LAMP_AT, loopAt, METERS, PIECE_FROM, PIECE_TO, POSTS, shareAt, SWITCH_AT, TEST_FROM, TEST_TO, testEnd,
 } from './layout'
-import { colours, flat, forScreen, glowSprite, hotColour, smooth, solid } from './looks'
+import { colours, forScreen, hotColour } from './looks'
 import { createDryCell, createJars } from './jars'
 import type { End, Live, Picture } from './picture'
 import { createTestWire, leadAt } from './testWire'
@@ -41,24 +43,7 @@ export function createTorch(scene: Scene, glowPicture: CanvasTexture) {
   const dummy = new Object3D()
   const colour = new Color()
 
-  const add = (geometry: BufferGeometry, look: Material, [x, y, z]: Point = [0, 0, 0], to: Object3D = group) => {
-    const mesh = new Mesh(geometry, look)
-    mesh.position.set(x, y, z)
-    to.add(mesh)
-    return mesh
-  }
-  const many = (geometry: BufferGeometry, look: Material, count: number) => {
-    const mesh = new InstancedMesh(geometry, look, count)
-    mesh.frustumCulled = false
-    group.add(mesh)
-    return mesh
-  }
-  const put = (mesh: InstancedMesh, index: number, [x, y, z]: Point, size: number) => {
-    dummy.position.set(x, y, z)
-    dummy.scale.setScalar(Math.max(0.0001, size))
-    dummy.updateMatrix()
-    mesh.setMatrixAt(index, dummy.matrix)
-  }
+  const { add, many, put } = createBuilder(group)
   const lying = (radius: number, length: number, corners = 40) => new CylinderGeometry(radius, radius, length, corners).rotateZ(Math.PI / 2)
 
   // ---------- wire
